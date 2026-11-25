@@ -367,11 +367,11 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
 <script>
 // ═══ CONFIG ═══
 const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Project URL
-const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
+const SKEY = 'YOUR-ANON-PUBLIC-KEY'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '1'; // bump on each deploy; must match version.json
-const BUILD_DATE = '24 Nov 26'; // shown in the top-bar version label
+const CRM_VERSION = '2'; // bump on each deploy; must match version.json
+const BUILD_DATE = '25 Nov 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
 // Display key -> real orderable customer column
@@ -387,6 +387,15 @@ const SECTORS = ['Build-to-Rent','Local Authority','Housing Association','Commer
 let STAGE_COLOURS = {Prospect:'#1d4ed8',Contacted:'#7c3aed','Infrastructure Review':'#0f766e','Proposal Sent':'#b45309',Won:'#15803d','Off-Pipeline':'#94a3b8'};
 let STAGE_META = [];   // [{id,name,colour,sort_order,date_label}] full stage rows
 let TEAM = [];         // [{id,name,active,sort_order}] team members
+// Extra boards beside the sales pipeline. Their cards live in the pipeline_cards table.
+const BOARDS = [{key:'sales',label:'Sales'},{key:'install',label:'Installations'},{key:'annual',label:'Annual Management'}];
+let BOARD_META = {install:[],annual:[]};   // stage rows per extra board
+let BOARD_STAGES = {install:[],annual:[]}; // stage names per extra board
+let PIPELINES_READY = false;               // true once electric-spinach-pipelines.sql has been run
+let _board = 'sales';
+function boardLabel(p){const b=BOARDS.find(b=>b.key===p);return b?b.label:p;}
+function boardMeta(p,name){return (BOARD_META[p]||[]).find(st=>st.name===name)||null;}
+function boardColour(p,name){const m=boardMeta(p,name);return m?m.colour:'#94a3b8';}
 
 // ═══ STATE ═══
 let S = {
@@ -610,7 +619,7 @@ function go(view,params={}){
   else if(view==='pipeline'){
     setTitle('Pipeline');
     mc.className='page-kanban';
-    renderPipeline();
+    renderPipelineView();
   }
   else if(view==='starred'){setTitle('Starred Pipeline Customers');renderStarred();}
   else if(view==='import'){setTitle('Import Centre');renderImport();}
@@ -655,12 +664,25 @@ async function renderDashboard(){
   const open=openStages();
   const openQ=open.length?open:['__none__'];
   const allQ=PIPELINE_STAGES.length?PIPELINE_STAGES:['__none__'];
-  const[rTot,rPipe,rTasks,rNC]=await Promise.all([
+  const[rTot,rPipe,rTasks,rNC,rCards]=await Promise.all([
     sb.from('customers').select('*',{count:'exact',head:true}).not('hidden','is',true),
     sb.from('customers').select('id,pipeline_stage,pipeline_value').in('pipeline_stage',allQ).not('hidden','is',true).limit(5000),
     sb.from('tasks').select('*,customers(company_name)').in('status',['open','in_progress']).not('due_date','is',null).lte('due_date',week).order('due_date').limit(200),
     sb.from('customers').select('id,company_name,kf_code,pipeline_stage,owner,last_contacted_at').in('pipeline_stage',openQ).not('hidden','is',true).or(`last_contacted_at.is.null,last_contacted_at.lt.${ninety}`).order('last_contacted_at',{ascending:true,nullsFirst:true}).limit(500),
+    PIPELINES_READY?sb.from('pipeline_cards').select('pipeline,stage,value').limit(10000):Promise.resolve({data:[]}),
   ]);
+  const cardsAll=rCards.data||[];
+  const boardCount=(p,st)=>cardsAll.filter(c=>c.pipeline===p&&c.stage===st);
+  const instLast=BOARD_STAGES.install[BOARD_STAGES.install.length-1]||'';
+  const activeInstalls=cardsAll.filter(c=>c.pipeline==='install'&&!(c.stage===instLast&&/complete/i.test(instLast))).length;
+  const boardPanel=p=>{
+    const st=BOARD_STAGES[p]||[];const mx=Math.max(1,...st.map(s2=>boardCount(p,s2).length));
+    return `<div class="dash-card"><div class="dash-head">${x(boardLabel(p))} by stage <a onclick="_board='${p}';go('pipeline')" style="cursor:pointer;color:var(--accent);text-transform:none;letter-spacing:0">Open board →</a></div><div class="dash-body">${st.length?st.map(s2=>{const cs=boardCount(p,s2);const v=cs.reduce((a,c)=>a+Number(c.value||0),0);const col=boardColour(p,s2);return`<div class="act-item" style="align-items:center;cursor:pointer" onclick="_board='${p}';go('pipeline')">
+      <div style="width:170px;flex-shrink:0;font-size:13px;font-weight:600;color:${col}">${x(s2)}</div>
+      <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.round(cs.length/mx*100)}%;background:${col}"></div></div>
+      <div style="width:36px;text-align:right;font-family:var(--mono);font-size:12px">${cs.length}</div>
+      <div style="width:90px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--text2)">${v?'£'+N0(v):'—'}</div></div>`;}).join(''):'<div class="dash-empty">No stages yet.</div>'}</div></div>`;
+  };
   const errs=[rTot,rPipe,rTasks,rNC].map(r=>r.error).filter(Boolean);
   const byStage={};PIPELINE_STAGES.forEach(st=>{byStage[st]={n:0,v:0};});
   (rPipe.data||[]).forEach(c=>{const b=byStage[c.pipeline_stage];if(b){b.n++;b.v+=Number(c.pipeline_value||0);}});
@@ -677,14 +699,15 @@ async function renderDashboard(){
     ${errs.length?`<div class="settings-note" style="max-width:none;background:var(--red-bg);border-color:#fca5a5;color:var(--red)">Some figures could not load: ${x(errs[0].message)}</div>`:''}
     <div class="stats-grid">
       ${stat(n(rTot.count),'Customers','Every record in the CRM','',"go('customers')")}
-      ${stat(n(openN),'Open deals','In the pipeline, not yet won','var(--blue)',"go('pipeline')")}
+      ${stat(n(openN),'Open deals','In the pipeline, not yet won','var(--blue)',"_board='sales';go('pipeline')")}
       ${stat('£'+N0(openV),'Open pipeline value','Total of values on open deals','var(--accent)',"go('pipeline')")}
       ${stat(n(wonN),'Won','£'+N0(wonV)+' contract value','var(--green)',"go('pipeline')")}
+      ${PIPELINES_READY?stat(n(activeInstalls),'Active installations','On the Installations board','var(--teal)',"_board='install';go('pipeline')"):''}
       ${stat(n(overdue),'Follow-ups overdue',dueToday?dueToday+' more due today':'None else due today',overdue?'var(--red)':'',"_taskFilter='overdue';go('tasks')")}
     </div>
     <div class="dash-grid">
       <div class="dash-card">
-        <div class="dash-head">Pipeline by stage <a onclick="go('pipeline')" style="cursor:pointer;color:var(--accent);text-transform:none;letter-spacing:0">Open board →</a></div>
+        <div class="dash-head">Sales pipeline by stage <a onclick="_board='sales';go('pipeline')" style="cursor:pointer;color:var(--accent);text-transform:none;letter-spacing:0">Open board →</a></div>
         <div class="dash-body">${PIPELINE_STAGES.length?PIPELINE_STAGES.map(st=>{const b=byStage[st];const col=STAGE_COLOURS[st]||'#94a3b8';return`<div class="act-item" style="align-items:center;cursor:pointer" onclick="go('pipeline')">
             <div style="width:150px;flex-shrink:0;font-size:13px;font-weight:600;color:${col}">${x(st)}</div>
             <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.round(b.n/maxN*100)}%;background:${col}"></div></div>
@@ -707,6 +730,7 @@ async function renderDashboard(){
           </tr>`).join('')}</tbody></table>`:'<div class="dash-empty">Every open deal has been contacted in the last 90 days ✓</div>'}
         </div>
       </div>
+      ${PIPELINES_READY?boardPanel('install')+boardPanel('annual'):''}
     </div>
   `);
 }
@@ -1257,60 +1281,88 @@ async function loadPipelineConfig(){
     sb.from('team_members').select('*').order('sort_order')
   ]);
   if(st.data&&st.data.length){
-    STAGE_META=st.data;
-    PIPELINE_STAGES=st.data.map(s=>s.name);
-    STAGE_COLOURS={};st.data.forEach(s=>{STAGE_COLOURS[s.name]=s.colour;});
-    STAGE_COLOURS['Off-Pipeline']='#94a3b8';
+    PIPELINES_READY = Object.prototype.hasOwnProperty.call(st.data[0],'pipeline');
+    const sales=st.data.filter(r=>(r.pipeline||'sales')==='sales');
+    if(sales.length){
+      STAGE_META=sales;
+      PIPELINE_STAGES=sales.map(r=>r.name);
+      STAGE_COLOURS={};sales.forEach(r=>{STAGE_COLOURS[r.name]=r.colour;});
+      STAGE_COLOURS['Off-Pipeline']='#94a3b8';
+    }
+    ['install','annual'].forEach(p=>{
+      BOARD_META[p]=st.data.filter(r=>r.pipeline===p);
+      BOARD_STAGES[p]=BOARD_META[p].map(r=>r.name);
+    });
   }
   if(tm.data)TEAM=tm.data;
 }
 
 // ── Settings: pipeline stages ──
-function stagesSettingsCard(){
-  const rows=STAGE_META.map((s,i)=>`
+function stageListFor(p){return p==='sales'?STAGE_META:(BOARD_META[p]||[]);}
+function stagesSettingsCard(p='sales'){
+  const meta=stageListFor(p);
+  const rows=meta.map((s,i)=>`
     <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
       <input type="color" value="${s.colour}" onchange="updateStage('${s.id}','colour',this.value)" style="width:30px;height:30px;border:none;background:none;cursor:pointer;padding:0;flex-shrink:0"/>
       <input value="${x(s.name)}" onchange="updateStage('${s.id}','name',this.value)" style="flex:1;min-width:90px;font-size:13px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text)"/>
       <input value="${x(s.date_label||'')}" placeholder="Date field (optional)" onchange="updateStage('${s.id}','date_label',this.value)" title="If set, cards in this stage get a date field with this label" style="flex:1;min-width:120px;font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text)"/>
       <input value="${x(s.value_label||'')}" placeholder="£ value field (optional)" onchange="updateStage('${s.id}','value_label',this.value)" title="If set, moving a card here prompts for a £ value, and cards show a value box" style="flex:1;min-width:120px;font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text)"/>
-      <button class="btn btn-xs" onclick="moveStageOrder('${s.id}',-1)" ${i===0?'disabled':''}>↑</button>
-      <button class="btn btn-xs" onclick="moveStageOrder('${s.id}',1)" ${i===STAGE_META.length-1?'disabled':''}>↓</button>
+      <button class="btn btn-xs" onclick="moveStageOrder('${s.id}',-1,'${p}')" ${i===0?'disabled':''}>↑</button>
+      <button class="btn btn-xs" onclick="moveStageOrder('${s.id}',1,'${p}')" ${i===meta.length-1?'disabled':''}>↓</button>
       <button class="btn btn-xs" style="color:var(--red)" onclick="deleteStage('${s.id}')" title="Delete stage">✕</button>
     </div>`).join('');
-  return `<div class="settings-card"><div class="settings-head">Pipeline Stages</div><div class="settings-body">
-    <div class="settings-note">The columns shown on the pipeline board, left to right. Set a colour, rename, reorder, or give a stage a date field (e.g. "Proposal date" on Proposal Sent) which then shows on cards and the customer page. "Off-Pipeline" is reserved for parked customers and isn't listed here.</div>
-    <div style="margin-top:10px">${rows}</div>
+  const title=p==='sales'?'Sales Pipeline Stages':boardLabel(p)+' Stages';
+  const note=p==='sales'
+    ?'The columns on the Sales board, left to right. Set a colour, rename, reorder, or give a stage a date field (e.g. "Proposal date" on Proposal Sent) which then shows on cards and the customer page. "Off-Pipeline" is reserved for parked customers and isn\'t listed here.'
+    :'The columns on the '+boardLabel(p)+' board, left to right. Renaming a stage moves every card in it to the new name.';
+  return `<div class="settings-card"><div class="settings-head">${title}</div><div class="settings-body">
+    <div class="settings-note">${note}</div>
+    <div style="margin-top:10px">${rows||'<div style="font-size:13px;color:var(--text3)">No stages yet.</div>'}</div>
     <div style="display:flex;gap:8px;margin-top:12px">
-      <input id="new-stage" placeholder="New stage name" style="flex:1;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text)" onkeydown="if(event.key==='Enter')addStage()"/>
-      <button class="btn btn-primary btn-sm" onclick="addStage()">Add Stage</button>
+      <input id="new-stage-${p}" placeholder="New stage name" style="flex:1;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text)" onkeydown="if(event.key==='Enter')addStage('${p}')"/>
+      <button class="btn btn-primary btn-sm" onclick="addStage('${p}')">Add Stage</button>
     </div></div></div>`;
 }
-async function addStage(){
-  const el=document.getElementById('new-stage');const name=(el?.value||'').trim();if(!name)return;
-  const maxOrder=STAGE_META.length?Math.max(...STAGE_META.map(s=>s.sort_order)):0;
+async function addStage(p='sales'){
+  const el=document.getElementById('new-stage-'+p);const name=(el?.value||'').trim();if(!name)return;
+  const meta=stageListFor(p);
+  const maxOrder=meta.length?Math.max(...meta.map(s=>s.sort_order)):0;
   const palette=['#1d4ed8','#7c3aed','#0f766e','#b45309','#4f46e5','#15803d','#dc2626','#db2777','#0891b2','#ca8a04'];
-  const{error}=await sb.from('pipeline_stages').insert({name,colour:palette[STAGE_META.length%palette.length],sort_order:maxOrder+1});
+  const row={name,colour:palette[meta.length%palette.length],sort_order:maxOrder+1};
+  if(p!=='sales')row.pipeline=p;
+  const{error}=await sb.from('pipeline_stages').insert(row);
   if(error){alert(error.message);return;}
   await loadPipelineConfig();renderSettings();
+}
+function findStage(id){
+  for(const p of ['sales','install','annual']){const s=stageListFor(p).find(m=>m.id===id);if(s)return{p,s};}
+  return null;
 }
 async function updateStage(id,field,val){
   const payload={};payload[field]=(field==='date_label'||field==='value_label')?((val||'').trim()||null):(val||'').trim();
   if(field==='name'&&!payload.name)return;
+  const found=findStage(id);
   const{error}=await sb.from('pipeline_stages').update(payload).eq('id',id);
   if(error){alert(error.message);return;}
+  // Renaming a stage carries its cards across to the new name
+  if(field==='name'&&found&&found.s.name!==payload.name){
+    if(found.p==='sales') await sb.from('customers').update({pipeline_stage:payload.name}).eq('pipeline_stage',found.s.name);
+    else await sb.from('pipeline_cards').update({stage:payload.name}).eq('pipeline',found.p).eq('stage',found.s.name);
+  }
   await loadPipelineConfig();if(S.view==='settings')renderSettings();
 }
 async function deleteStage(id){
-  const s=STAGE_META.find(m=>m.id===id);if(!s)return;
+  const found=findStage(id);if(!found)return;const s=found.s;
   if(!confirm(`Delete stage "${s.name}"?\n\nCustomers in this stage stay in the database but won't appear on the board until moved to another stage.`))return;
   const{error}=await sb.from('pipeline_stages').delete().eq('id',id);
   if(error){alert(error.message);return;}
   await loadPipelineConfig();renderSettings();
 }
-async function moveStageOrder(id,dir){
-  const idx=STAGE_META.findIndex(s=>s.id===id);const swap=idx+dir;
-  if(idx<0||swap<0||swap>=STAGE_META.length)return;
-  const a=STAGE_META[idx],b=STAGE_META[swap];
+async function moveStageOrder(id,dir,p='sales'){
+  const meta=stageListFor(p);
+  const idx=meta.findIndex(s=>s.id===id);const swap=idx+dir;
+  if(idx<0||swap<0||swap>=meta.length)return;
+  const a=meta[idx],b=meta[swap];
   await Promise.all([
     sb.from('pipeline_stages').update({sort_order:b.sort_order}).eq('id',a.id),
     sb.from('pipeline_stages').update({sort_order:a.sort_order}).eq('id',b.id)
@@ -1610,13 +1662,14 @@ async function custCSV(){
   dlCSV('customers',[...COLS.map(c=>c[1]),'Contact Name','Contact Email','Contact Phone'],rows);
 }
 async function renderCustomerDetail(id){
-  const[cr,conr,evr,campr,notr,tskr]=await Promise.all([
+  const[cr,conr,evr,campr,notr,tskr,crdr]=await Promise.all([
     sb.from('customers').select('*').eq('id',id).single(),
     sb.from('contacts').select('*').eq('customer_id',id).order('is_primary',{ascending:false}),
     sb.from('events').select('*').eq('customer_id',id).order('occurred_at',{ascending:false}).limit(200),
     sb.from('campaign_customers').select('campaign_id,notes,activated_at').eq('customer_id',id).order('activated_at',{ascending:false}),
     sb.from('pipeline_notes').select('*').eq('customer_id',id).order('created_at',{ascending:false}),
     sb.from('tasks').select('*').eq('customer_id',id).order('due_date',{ascending:true,nullsFirst:false}),
+    PIPELINES_READY?sb.from('pipeline_cards').select('*').eq('customer_id',id):Promise.resolve({data:[]}),
   ]);
   const c=cr.data;if(!c){setPage('<p style="padding:20px;color:var(--text3)">Customer not found.</p>');return;}
   setTitle(c.company_name);
@@ -1652,6 +1705,7 @@ async function renderCustomerDetail(id){
             <option value="">— Unassigned —</option>
             ${teamNames().map(n=>`<option value="${x(n)}" ${c.owner===n?'selected':''}>${x(n)}</option>`).join('')}
           </select>`)}
+          ${PIPELINES_READY?['install','annual'].map(p=>{const cd=(crdr.data||[]).find(r=>r.pipeline===p);const opts=BOARD_STAGES[p].map(st=>`<option value="${x(st)}" ${cd&&cd.stage===st?'selected':''}>${x(st)}</option>`).join('')+(cd&&!BOARD_STAGES[p].includes(cd.stage)?`<option value="${x(cd.stage)}" selected>${x(cd.stage)}</option>`:'');return dr(x(boardLabel(p)),`<select onchange="setCustomerBoard('${id}','${p}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none;max-width:100%"><option value="">— Not on this board —</option>${opts}</select>`);}).join(''):''}
           ${(()=>{const sm=stageMeta(pipeStage);return sm&&sm.date_label?dr(x(sm.date_label),`<input type="date" value="${c.pipeline_date||''}" onchange="updatePipelineDate('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none"/>`):'';})()}
           ${(()=>{const sm=stageMeta(pipeStage);return sm&&sm.value_label?dr(x(sm.value_label),`<span style="font-size:12px;color:var(--text2)">£</span> <input type="number" step="0.01" value="${c.pipeline_value!=null?c.pipeline_value:''}" placeholder="0.00" onchange="updatePipelineValue('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none;width:110px"/>`):'';})()}
           ${dr('Sector',c.store_type?`<span class="tag-chip">${x(c.store_type)}</span>`:'—')}
@@ -1755,6 +1809,7 @@ async function updatePipelineStage(id,stage){
   const now=new Date().toISOString();
   if(stage==='Contacted') patch.last_contacted_at=now;
   await sb.from('customers').update(patch).eq('id',id);
+  if(/^won$/i.test(stage||'')&&await offerInstallCard(id,null)){ if(S.view==='customer-detail') go('customer-detail',{id}); }
   if(stage==='Contacted'){
     await sb.from('events').insert({
       customer_id:id, event_type:'note_logged',
@@ -1769,13 +1824,14 @@ async function updatePipelineStage(id,stage){
 let _pipeChannel=null, _pipeRefreshT=null, _pipePollT=null;
 let _pipeById={}, _dragId=null;
 let _pipeOwnerFilter='';
-function setPipeOwnerFilter(v){ _pipeOwnerFilter=v; renderPipeline(); }
+function setPipeOwnerFilter(v){ _pipeOwnerFilter=v; renderPipelineView(); }
 function ensurePipelineLive(){
   if(!_pipeChannel){
     try{
       _pipeChannel = sb.channel('pipeline-live')
         .on('postgres_changes',{event:'*',schema:'public',table:'customers'}, schedulePipelineRefresh)
         .on('postgres_changes',{event:'*',schema:'public',table:'pipeline_notes'}, schedulePipelineRefresh)
+        .on('postgres_changes',{event:'*',schema:'public',table:'pipeline_cards'}, schedulePipelineRefresh)
         .subscribe();
     }catch(e){ /* realtime unavailable — the fallback poll still keeps the board fresh */ }
   }
@@ -1793,7 +1849,7 @@ function pipelineRefreshNow(){
   const editing = ae && (ae.tagName==='TEXTAREA'||ae.tagName==='INPUT'||ae.tagName==='SELECT');
   const panelOpen = Array.from(document.querySelectorAll('[id^="cnotes-"]')).some(el=>el.style.display==='block');
   if(editing||panelOpen||_dragId){ clearTimeout(_pipeRefreshT); _pipeRefreshT=setTimeout(pipelineRefreshNow,3000); return; }
-  renderPipeline();
+  renderPipelineView();
 }
 async function renderPipeline(){
   const mc=document.getElementById('main-content');
@@ -1861,7 +1917,7 @@ async function renderPipeline(){
       +'<div class="kanban-head"><span class="kanban-label" style="color:'+col+'">'+x(stage)+'</span><span class="kanban-count" title="Customers · total value">'+cards.length+(stageTotal?' · £'+N0(stageTotal):'')+'</span></div>'
       +'<div class="kanban-cards">'+cardHtml+'</div></div>';
   }).join('');
-  mc.innerHTML='<div style="padding:20px;display:flex;flex-direction:column;height:100%;overflow:hidden">'
+  mc.innerHTML='<div style="padding:20px;display:flex;flex-direction:column;height:100%;overflow:hidden">'+boardTabs()
     +'<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;flex-shrink:0">'
     +'<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Add Customer to Pipeline</div>'
     +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
@@ -1933,6 +1989,11 @@ async function pipeAddSelected(){
   const owner=document.getElementById('pipe-owner-sel')?.value||null;
   const msg=document.getElementById('pipe-msg');
   if(!id){msg.textContent='Please select a customer first';msg.style.color='var(--red)';setTimeout(()=>{msg.textContent='';msg.style.color='var(--green)';},2000);return;}
+  if(_board!=='sales'&&PIPELINES_READY){
+    const{error}=await sb.from('pipeline_cards').upsert({customer_id:id,pipeline:_board,stage,owner},{onConflict:'customer_id,pipeline'});
+    if(error){alert(error.message);return;}
+    renderBoard(_board);return;
+  }
   const dupName=document.getElementById('pipe-search').value||'';
   const dups=await findPipelineDupes(dupName,id,owner);
   if(dups.length && !dupConfirm(dups))return;
@@ -1960,6 +2021,7 @@ async function moveStageTo(custId,stage){
       if(!isNaN(num)) await sb.from('customers').update({pipeline_value:num}).eq('id',custId);
     }
   }
+  if(/^won$/i.test(stage||'')) await offerInstallCard(custId,_pipeById[custId]?_pipeById[custId].owner:null);
   renderPipeline();
 }
 // Drag and drop between pipeline columns
@@ -1980,6 +2042,10 @@ async function kDrop(e,stage){
   e.currentTarget.classList.remove('drop-over');
   const id=_dragId; _dragId=null;
   if(!id)return;
+  if(_board!=='sales'&&PIPELINES_READY){
+    const cd=_cardById[id]; if(cd&&cd.stage===stage)return;
+    await moveCardTo(id,stage); return;
+  }
   const c=_pipeById[id];
   if(c&&c.pipeline_stage===stage)return;
   await moveStageTo(id,stage);
@@ -2011,6 +2077,135 @@ async function addCardNote(id,event){
   if(error){alert(error.message);return;}
   await renderPipeline();
   const p=document.getElementById('cnotes-'+id);if(p)p.style.display='block';
+}
+
+
+// ═══ EXTRA BOARDS: Installations + Annual Management ═══
+let _cardById={};
+function boardTabs(){
+  if(!PIPELINES_READY) return '';
+  return '<div class="pills" style="margin-bottom:14px;flex-shrink:0">'+BOARDS.map(b=>'<button class="pill '+(_board===b.key?'on':'')+'" onclick="setBoard(\''+b.key+'\')" style="font-size:13px;padding:6px 14px">'+x(b.label)+'</button>').join('')+'</div>';
+}
+function setBoard(k){_board=k;renderPipelineView();}
+function renderPipelineView(){
+  if(_board==='sales'||!PIPELINES_READY) return renderPipeline();
+  return renderBoard(_board);
+}
+async function offerInstallCard(custId,owner){
+  if(!PIPELINES_READY||!BOARD_STAGES.install.length)return false;
+  const{data}=await sb.from('pipeline_cards').select('id').eq('customer_id',custId).eq('pipeline','install').maybeSingle();
+  if(data)return false;
+  if(!confirm('Won! Add this customer to the Installations board?'))return false;
+  const{error}=await sb.from('pipeline_cards').insert({customer_id:custId,pipeline:'install',stage:BOARD_STAGES.install[0],owner:owner||null});
+  if(error){alert(error.message);return false;}
+  return true;
+}
+async function setCustomerBoard(custId,p,stage){
+  const res=stage
+    ?await sb.from('pipeline_cards').upsert({customer_id:custId,pipeline:p,stage},{onConflict:'customer_id,pipeline'})
+    :await sb.from('pipeline_cards').delete().eq('customer_id',custId).eq('pipeline',p);
+  if(res.error){alert(res.error.message);return;}
+}
+async function updateCard(id,field,val){
+  const patch={};
+  if(field==='value'){const t=String(val==null?'':val).replace(/[£,\s]/g,'');const num=t===''?null:parseFloat(t);patch.value=(num!=null&&!isNaN(num))?num:null;}
+  else patch[field]=val||null;
+  const{error}=await sb.from('pipeline_cards').update(patch).eq('id',id);
+  if(error)alert(error.message);
+  else if(_cardById[id])Object.assign(_cardById[id],patch);
+}
+function moveCard(id,stage,event){if(event)event.stopPropagation();moveCardTo(id,stage);}
+async function moveCardTo(id,stage){
+  const{error}=await sb.from('pipeline_cards').update({stage}).eq('id',id);
+  if(error){alert(error.message);return;}
+  const sm=boardMeta(_board,stage);
+  if(sm&&sm.value_label){
+    const cur=_cardById[id]?_cardById[id].value:null;
+    const raw=prompt('Enter '+sm.value_label+' (£):',cur!=null?String(cur):'');
+    if(raw!==null&&raw.trim()!==''){
+      const num=parseFloat(String(raw).replace(/[£,\s]/g,''));
+      if(!isNaN(num)) await sb.from('pipeline_cards').update({value:num}).eq('id',id);
+    }
+  }
+  renderBoard(_board);
+}
+async function removeCard(id,event){
+  if(event)event.stopPropagation();
+  const c=_cardById[id];
+  if(!confirm('Take "'+(c&&c.customers?c.customers.company_name:'this customer')+'" off the '+boardLabel(_board)+' board?\n\nThe customer record itself is kept.'))return;
+  const{error}=await sb.from('pipeline_cards').delete().eq('id',id);
+  if(error){alert(error.message);return;}
+  renderBoard(_board);
+}
+async function renderBoard(p){
+  const mc=document.getElementById('main-content');
+  mc.innerHTML='<div class="loading-page"><span class="spinner"></span> Loading '+x(boardLabel(p))+'…</div>';
+  const stages=BOARD_STAGES[p]||[];
+  const{data,error}=await sb.from('pipeline_cards').select('*,customers(company_name,kf_code,store_type)').eq('pipeline',p).order('stage_at',{ascending:false});
+  if(error){mc.innerHTML='<div style="padding:32px;color:var(--red)"><strong>Error:</strong> '+x(error.message)+'</div>';return;}
+  const all=data||[];
+  _cardById={};all.forEach(c=>{_cardById[c.id]=c;});
+  const custIds=[...new Set(all.map(c=>c.customer_id))];
+  const nextTask={};
+  if(custIds.length){
+    const{data:td}=await sb.from('tasks').select('customer_id,title,due_date').in('customer_id',custIds).in('status',['open','in_progress']).order('due_date',{ascending:true,nullsFirst:false});
+    (td||[]).forEach(t=>{if(!nextTask[t.customer_id])nextTask[t.customer_id]=t;});
+  }
+  let list=all;
+  if(_pipeOwnerFilter==='__none__') list=list.filter(c=>!c.owner);
+  else if(_pipeOwnerFilter) list=list.filter(c=>c.owner===_pipeOwnerFilter);
+  const cols=[...stages];
+  const strays=list.filter(c=>!stages.includes(c.stage));
+  const card=(c,stage)=>{
+    const sm=boardMeta(p,stage);
+    const co=c.customers||{};
+    const mv=stages.filter(s2=>s2!==stage).map(s2=>'<button onclick="moveCard(\''+c.id+'\',this.dataset.stage,event)" data-stage="'+x(s2)+'">→ '+x(s2)+'</button>').join('');
+    const nt=nextTask[c.customer_id];
+    return '<div class="kcard" draggable="true" ondragstart="kDragStart(event,\''+c.id+'\')" ondragend="kDragEnd(event)" onclick="go(\'customer-detail\',{id:\''+c.customer_id+'\'})">'
+      +'<div class="kcard-name">'+x(co.company_name||'—')+'</div>'
+      +'<div class="kcard-meta">'
+      +(co.kf_code||co.store_type?'<span style="color:var(--text3);font-size:11px">'+[co.kf_code,co.store_type].filter(Boolean).map(x).join(' · ')+'</span>':'')
+      +'<select onclick="event.stopPropagation()" onchange="event.stopPropagation();updateCard(\''+c.id+'\',\'owner\',this.value)" title="Owner" style="font-size:11px;padding:1px 4px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text2);max-width:130px;cursor:pointer">'
+        +'<option value="">👤 Unassigned</option>'+teamNames().map(n=>'<option value="'+x(n)+'" '+(c.owner===n?'selected':'')+'>👤 '+x(n)+'</option>').join('')
+      +'</select>'
+      +(nt?'<span style="font-size:11px;color:'+(nt.due_date&&nt.due_date<isoDay(0)?'var(--red);font-weight:600':'var(--text2)')+'" title="Next follow-up">⏰ '+x((nt.title||'').slice(0,42))+(nt.due_date?' · '+fd(nt.due_date):'')+'</span>':'')
+      +'</div>'
+      +(sm&&sm.date_label?'<div onclick="event.stopPropagation()" style="margin-top:6px;display:flex;align-items:center;gap:5px"><span style="font-size:11px;color:var(--text2);font-weight:500">'+x(sm.date_label)+':</span><input type="date" value="'+(c.stage_date||'')+'" onchange="updateCard(\''+c.id+'\',\'stage_date\',this.value)" style="font-size:11px;padding:2px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)"/></div>':(c.stage_date?'<div style="font-size:11px;color:var(--text2);margin-top:4px">📅 '+fd(c.stage_date)+'</div>':''))
+      +(sm&&sm.value_label?'<div onclick="event.stopPropagation()" style="margin-top:6px;display:flex;align-items:center;gap:5px"><span style="font-size:11px;color:var(--text2);font-weight:500">'+x(sm.value_label)+':</span><span style="font-size:11px;color:var(--text2)">£</span><input type="number" step="0.01" value="'+(c.value!=null?c.value:'')+'" placeholder="0.00" onchange="updateCard(\''+c.id+'\',\'value\',this.value)" style="width:90px;font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)"/></div>':(c.value?'<div class="kcard-spend" style="margin-top:4px">£'+N2(c.value)+'</div>':''))
+      +'<div class="kcard-move" onclick="event.stopPropagation()">'+mv
+      +'<button onclick="event.stopPropagation();showAddTask(\''+c.customer_id+'\')">+ Follow-up</button>'
+      +'<button onclick="removeCard(\''+c.id+'\',event)" style="color:var(--red)">⊘ Off this board</button></div></div>';
+  };
+  const colHtml=(stage,cards,colour,droppable)=>{
+    const tot=cards.reduce((a,c)=>a+Number(c.value||0),0);
+    return '<div class="kanban-col" '+(droppable?'data-stage="'+x(stage)+'" ondragover="kDragOver(event)" ondragleave="kDragLeave(event)" ondrop="kDrop(event,this.dataset.stage)"':'')+'>'
+      +'<div class="kanban-head"><span class="kanban-label" style="color:'+colour+'">'+x(stage)+'</span><span class="kanban-count">'+cards.length+(tot?' · £'+N0(tot):'')+'</span></div>'
+      +'<div class="kanban-cards">'+(cards.length?cards.map(c=>card(c,droppable?stage:c.stage)).join(''):'<div class="kanban-empty">Nothing here</div>')+'</div></div>';
+  };
+  let board=cols.map(st=>colHtml(st,list.filter(c=>c.stage===st),boardColour(p,st),true)).join('');
+  if(strays.length) board+=colHtml('Stage no longer exists',strays,'#94a3b8',false);
+  const lastStage=stages[stages.length-1]||'';
+  const active=list.filter(c=>c.stage!==lastStage||!/complete|invoice/i.test(lastStage)).length;
+  const total=list.reduce((a,c)=>a+Number(c.value||0),0);
+  const stageOpts=stages.map(st=>'<option value="'+x(st)+'">'+x(st)+'</option>').join('');
+  mc.innerHTML='<div style="padding:20px;display:flex;flex-direction:column;height:100%;overflow:hidden">'+boardTabs()
+    +'<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;flex-shrink:0">'
+    +'<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Add Customer to '+x(boardLabel(p))+'</div>'
+    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+    +'<div style="position:relative;flex:1;min-width:240px;max-width:360px">'
+    +'<input id="pipe-search" class="search-input" style="width:100%;padding-left:12px" type="text" placeholder="Type customer name to search…" oninput="pipeSearch(this.value)" autocomplete="off"/>'
+    +'<div id="pipe-results" style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);max-height:220px;overflow-y:auto;display:none;z-index:100;box-shadow:var(--sh-lg)"></div>'
+    +'</div>'
+    +'<select id="pipe-stage-sel" class="f-input" style="width:200px;padding:7px 12px">'+stageOpts+'</select>'
+    +'<select id="pipe-owner-sel" class="f-input" style="width:160px;padding:7px 12px"><option value="">— Owner —</option>'+teamNames().map(n=>'<option value="'+x(n)+'">'+x(n)+'</option>').join('')+'</select>'
+    +'<button class="btn btn-primary btn-sm" onclick="pipeAddSelected()">Add to Board</button>'
+    +'<span id="pipe-msg" style="font-size:12px;color:var(--green)"></span>'
+    +'</div><input type="hidden" id="pipe-sel-id" value=""/></div>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-shrink:0"><span style="font-size:12px;color:var(--text2);font-weight:500">View board for:</span><select onchange="setPipeOwnerFilter(this.value)" style="font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer"><option value="">All owners</option>'+teamNames().map(nm=>'<option value="'+x(nm)+'" '+(_pipeOwnerFilter===nm?'selected':'')+'>'+x(nm)+'</option>').join('')+'<option value="__none__" '+(_pipeOwnerFilter==='__none__'?'selected':'')+'>Unassigned</option></select>'
+    +'<span style="margin-left:auto;font-size:12px;color:var(--text2)">On this board: <strong>'+list.length+'</strong>'+(total?' · £'+N0(total):'')+' &nbsp;·&nbsp; <span style="color:var(--text3)">Drag cards to move them</span></span></div>'
+    +(stages.length?'<div class="kanban-wrap" style="flex:1;overflow-x:auto;overflow-y:hidden">'+board+'</div>':'<div class="no-results">This board has no stages yet. Add them in Settings.</div>')
+    +'</div>';
+  ensurePipelineLive();
 }
 
 // ═══ STARRED PIPELINE CUSTOMERS ═══
@@ -2760,7 +2955,8 @@ async function runActImport(){
 function renderSettings(){
   setPage(`
     <div>
-      ${stagesSettingsCard()}
+      ${stagesSettingsCard('sales')}
+      ${PIPELINES_READY?stagesSettingsCard('install')+stagesSettingsCard('annual'):''}
       ${teamSettingsCard()}
       <div class="settings-card">
         <div class="settings-head">Hidden Customers</div>
@@ -3154,7 +3350,7 @@ function refreshCurrentView(){
   if(S.view==='customer-detail'&&S.custId)renderCustomerDetail(S.custId);
   else if(S.view==='tasks')renderTasks();
   else if(S.view==='dashboard')renderDashboard();
-  else if(S.view==='pipeline')renderPipeline();
+  else if(S.view==='pipeline')renderPipelineView();
 }
 async function toggleTaskDone(id,wasDone){
   const patch=wasDone?{status:'open',completed_at:null}:{status:'done',completed_at:new Date().toISOString()};
