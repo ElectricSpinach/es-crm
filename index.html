@@ -371,7 +371,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '3'; // bump on each deploy; must match version.json
+const CRM_VERSION = '4'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -389,7 +389,9 @@ let STAGE_COLOURS = {Prospect:'#1d4ed8',Contacted:'#7c3aed','Infrastructure Revi
 let STAGE_META = [];   // [{id,name,colour,sort_order,date_label}] full stage rows
 let TEAM = [];         // [{id,name,active,sort_order}] team members
 // Extra boards beside the sales pipeline. Their cards live in the pipeline_cards table.
-const BOARDS = [{key:'sales',label:'A/M - Sharn Wins It'},{key:'annual',label:'A/M - Jo Runs It'},{key:'remedials',label:'Remedials & Additional Works - Jo'},{key:'faults',label:'Charger Faults - AI Guru / Fault Pathway - Jo'},{key:'install',label:'Installations Workflow'}];
+// owner colour on each board button: sky blue = Sharn, yellow = Jo
+const OWNER_COLOURS = {sharn:{on:'#38BDF8',onText:'#082F49',off:'#E0F2FE',offBorder:'#7DD3FC',offText:'#075985'},jo:{on:'#FACC15',onText:'#422006',off:'#FEF9C3',offBorder:'#FDE047',offText:'#713F12'}};
+const BOARDS = [{key:'sales',label:'A/M - Sharn Wins It',who:'sharn'},{key:'annual',label:'A/M - Jo Runs It',who:'jo'},{key:'remedials',label:'Remedials & Additional Works - Jo',who:'jo'},{key:'faults',label:'Charger Faults - AI Guru / Fault Pathway - Jo',who:'jo'},{key:'install',label:'Installations Workflow',who:'jo'}];
 const EXTRA_BOARDS = BOARDS.filter(b=>b.key!=='sales').map(b=>b.key); // boards kept in pipeline_cards
 let BOARD_META = {install:[],annual:[],remedials:[],faults:[]};   // stage rows per extra board
 let BOARD_STAGES = {install:[],annual:[],remedials:[],faults:[]}; // stage names per extra board
@@ -2086,7 +2088,7 @@ async function addCardNote(id,event){
 let _cardById={};
 function boardTabs(){
   if(!PIPELINES_READY) return '';
-  return '<div class="pills" style="margin-bottom:14px;flex-shrink:0">'+BOARDS.map(b=>'<button class="pill '+(_board===b.key?'on':'')+'" onclick="setBoard(\''+b.key+'\')" style="font-size:13px;padding:6px 14px">'+x(b.label)+'</button>').join('')+'</div>';
+  return '<div class="pills" style="margin-bottom:14px;flex-shrink:0">'+BOARDS.map(b=>{const oc=OWNER_COLOURS[b.who],on=_board===b.key;const st=oc?(on?'background:'+oc.on+';border-color:'+oc.on+';color:'+oc.onText+';font-weight:700':'background:'+oc.off+';border-color:'+oc.offBorder+';color:'+oc.offText):'';return '<button class="pill '+(on?'on':'')+'" onclick="setBoard(\''+b.key+'\')" style="font-size:13px;padding:6px 14px;'+st+'">'+x(b.label)+'</button>';}).join('')+'</div>';
 }
 function setBoard(k){_board=k;renderPipelineView();}
 function renderPipelineView(){
