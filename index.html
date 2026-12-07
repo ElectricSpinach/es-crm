@@ -371,7 +371,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '4'; // bump on each deploy; must match version.json
+const CRM_VERSION = '5'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -1935,7 +1935,7 @@ async function renderPipeline(){
     +'<button class="btn btn-primary btn-sm" onclick="pipeAddSelected()">Add to Pipeline</button>'
     +'<span id="pipe-msg" style="font-size:12px;color:var(--green)"></span>'
     +'</div><input type="hidden" id="pipe-sel-id" value=""/></div>'
-    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-shrink:0"><span style="font-size:12px;color:var(--text2);font-weight:500">View pipeline for:</span><select onchange="setPipeOwnerFilter(this.value)" style="font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer"><option value="">All owners</option>'+teamNames().map(nm=>'<option value="'+x(nm)+'" '+(_pipeOwnerFilter===nm?'selected':'')+'>'+x(nm)+'</option>').join('')+'<option value="__none__" '+(_pipeOwnerFilter==='__none__'?'selected':'')+'>Unassigned</option></select><span style="margin-left:auto;font-size:12px;color:var(--text2)">'+pipeSummary(_cust)+'</span></div>'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-shrink:0"><span style="font-size:12px;color:var(--text2);font-weight:500">View pipeline for:</span><select onchange="setPipeOwnerFilter(this.value)" style="font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer"><option value="">All owners</option>'+teamNames().map(nm=>'<option value="'+x(nm)+'" '+(_pipeOwnerFilter===nm?'selected':'')+'>'+x(nm)+'</option>').join('')+'<option value="__none__" '+(_pipeOwnerFilter==='__none__'?'selected':'')+'>Unassigned</option></select><span style="font-size:13px;color:#DC2626;font-weight:600">* @Sharn: when creating a tile, format = SITE NAME &amp; City, e.g. &quot;123 Vine St, LONDON&quot;</span><span style="margin-left:auto;font-size:12px;color:var(--text2)">'+pipeSummary(_cust)+'</span></div>'
     +'<div class="kanban-wrap" style="flex:1;overflow-x:auto;overflow-y:hidden">'+kanbanCols+'</div></div>';
   ensurePipelineLive();
 }
