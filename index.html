@@ -222,6 +222,11 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
 .kcard-meta{font-size:11px;color:var(--text2);display:flex;flex-direction:column;gap:2px}
 .kcard-spend{font-family:var(--mono);color:var(--green);font-weight:600;font-size:11px}
 .kcard-move{margin-top:7px;display:flex;gap:4px;flex-wrap:wrap}
+.kcheck{margin-top:8px;border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:var(--bg)}
+.kcheck-head{font-size:11px;font-weight:700;margin-bottom:4px}
+.kcheck-item{display:flex;align-items:flex-start;gap:6px;font-size:12px;line-height:1.35;padding:2px 0;cursor:pointer;color:var(--text)}
+.kcheck-item input{margin-top:2px;cursor:pointer}
+.kcheck-by{display:block;font-size:10px;color:var(--text3)}
 .kcard-movesel{width:100%;padding:3px 6px;font-size:11px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text2);cursor:pointer;font-family:var(--f);outline:none}
 .kcard-move button{padding:2px 7px;font-size:10px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text2);cursor:pointer;font-family:var(--f);transition:all .12s;line-height:1.5}
 .kcard-move button:hover{background:var(--accent-s);color:var(--accent);border-color:var(--accent-s2)}
@@ -371,7 +376,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '8'; // bump on each deploy; must match version.json
+const CRM_VERSION = '9'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -393,6 +398,20 @@ let TEAM = [];         // [{id,name,active,sort_order}] team members
 const OWNER_COLOURS = {sharn:{on:'#38BDF8',onText:'#082F49',off:'#E0F2FE',offBorder:'#7DD3FC',offText:'#075985'},jo:{on:'#FACC15',onText:'#422006',off:'#FEF9C3',offBorder:'#FDE047',offText:'#713F12'}};
 const BOARDS = [{key:'sales',label:'A/M - Sharn Wins It',who:'sharn'},{key:'annual',label:'A/M - Jo Runs It',who:'jo'},{key:'faults',label:'Charger Faults - AI Guru / Fault Pathway - Jo',who:'jo'},{key:'remedials',label:'Remedials & Additional Works - Jo',who:'jo'},{key:'install',label:'Installations Workflow',who:'jo'}];
 const EXTRA_BOARDS = BOARDS.filter(b=>b.key!=='sales').map(b=>b.key); // boards kept in pipeline_cards
+// A stage whose name starts "Sharn" or "Jo" is owned by that person: its column heading takes their colour
+function stageOwner(name){name=String(name||'');if(/^sharn\b/i.test(name))return 'sharn';if(/^jo\b/i.test(name))return 'jo';return null;}
+// Checklists: a card in one of these stages must tick every item before it can move on
+const STAGE_CHECKLISTS = {install:{'Sharn: confirmation email to customer (cc Jo)':['PO requested','Final proposal doc only','Clear guidance on grant funding','MPAN','Exact location of chargers','Site access','Software yes/no']}};
+function stageChecklist(p,stage){return (STAGE_CHECKLISTS[p]||{})[stage]||null;}
+function checklistMissing(card,p){const items=stageChecklist(p,card&&card.stage);if(!items)return [];const done=(card&&card.checklist)||{};return items.filter(i=>!done[i]);}
+function checklistBlocks(card,p,toStage){const missing=checklistMissing(card,p);if(!missing.length)return false;const st=BOARD_STAGES[p]||[];if(st.indexOf(toStage)<=st.indexOf(card.stage))return false;alert('This job can\'t move on yet. Still to tick on "'+card.stage+'":\n\n• '+missing.join('\n• '));return true;}
+async function toggleCheck(id,item,on){
+  const c=_cardById[id];const cl=Object.assign({},(c&&c.checklist)||{});
+  if(on)cl[item]={by:currentUser()||(S.user&&S.user.email)||'Unknown',at:new Date().toISOString()};else delete cl[item];
+  const{error}=await sb.from('pipeline_cards').update({checklist:cl}).eq('id',id);
+  if(error){alert(error.message);renderPipelineView();return;}
+  if(c)c.checklist=cl;renderPipelineView();
+}
 let BOARD_META = {install:[],annual:[],remedials:[],faults:[]};   // stage rows per extra board
 let BOARD_STAGES = {install:[],annual:[],remedials:[],faults:[]}; // stage names per extra board
 let PIPELINES_READY = false;               // true once electric-spinach-pipelines.sql has been run
@@ -2104,6 +2123,7 @@ async function offerInstallCard(custId,owner){
   return true;
 }
 async function setCustomerBoard(custId,p,stage){
+  if(stage&&STAGE_CHECKLISTS[p]){const{data:cur}=await sb.from('pipeline_cards').select('*').eq('customer_id',custId).eq('pipeline',p).maybeSingle();if(cur&&checklistBlocks(cur,p,stage)){go('customer-detail',{id:custId});return;}}
   const res=stage
     ?await sb.from('pipeline_cards').upsert({customer_id:custId,pipeline:p,stage},{onConflict:'customer_id,pipeline'})
     :await sb.from('pipeline_cards').delete().eq('customer_id',custId).eq('pipeline',p);
@@ -2119,6 +2139,7 @@ async function updateCard(id,field,val){
 }
 function moveCard(id,stage,event){if(event)event.stopPropagation();moveCardTo(id,stage);}
 async function moveCardTo(id,stage){
+  if(_cardById[id]&&checklistBlocks(_cardById[id],_board,stage)){renderPipelineView();return;}
   const{error}=await sb.from('pipeline_cards').update({stage}).eq('id',id);
   if(error){alert(error.message);return;}
   const sm=boardMeta(_board,stage);
@@ -2175,13 +2196,17 @@ async function renderBoard(p){
       +'</div>'
       +(sm&&sm.date_label?'<div onclick="event.stopPropagation()" style="margin-top:6px;display:flex;align-items:center;gap:5px"><span style="font-size:11px;color:var(--text2);font-weight:500">'+x(sm.date_label)+':</span><input type="date" value="'+(c.stage_date||'')+'" onchange="updateCard(\''+c.id+'\',\'stage_date\',this.value)" style="font-size:11px;padding:2px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)"/></div>':(c.stage_date?'<div style="font-size:11px;color:var(--text2);margin-top:4px">📅 '+fd(c.stage_date)+'</div>':''))
       +(sm&&sm.value_label?'<div onclick="event.stopPropagation()" style="margin-top:6px;display:flex;align-items:center;gap:5px"><span style="font-size:11px;color:var(--text2);font-weight:500">'+x(sm.value_label)+':</span><span style="font-size:11px;color:var(--text2)">£</span><input type="number" step="0.01" value="'+(c.value!=null?c.value:'')+'" placeholder="0.00" onchange="updateCard(\''+c.id+'\',\'value\',this.value)" style="width:90px;font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)"/></div>':(c.value?'<div class="kcard-spend" style="margin-top:4px">£'+N2(c.value)+'</div>':''))
+      +((items)=>{if(!items)return '';const done=c.checklist||{};const n=items.filter(i=>done[i]).length;
+        return '<div class="kcheck" onclick="event.stopPropagation()"><div class="kcheck-head" style="color:'+(n<items.length?'#DC2626':'var(--green)')+'">'+n+' of '+items.length+' done'+(n<items.length?' · tick all before moving on':' ✓')+'</div>'
+          +items.map(i=>{const d=done[i];return '<label class="kcheck-item"><input type="checkbox" data-item="'+x(i)+'" '+(d?'checked':'')+' onchange="toggleCheck(\''+c.id+'\',this.dataset.item,this.checked)"><span>'+x(i)+(d?'<span class="kcheck-by">'+x(d.by||'')+(d.at?' · '+fd(String(d.at).slice(0,10)):'')+'</span>':'')+'</span></label>';}).join('')+'</div>';})(stageChecklist(p,stage))
       +'<div class="kcard-move" onclick="event.stopPropagation()">'+mv
       +'<button onclick="event.stopPropagation();showAddTask(\''+c.customer_id+'\')">+ Follow-up</button></div></div>';
   };
   const colHtml=(stage,cards,colour,droppable)=>{
     const tot=cards.reduce((a,c)=>a+Number(c.value||0),0);
     return '<div class="kanban-col" '+(droppable?'data-stage="'+x(stage)+'" ondragover="kDragOver(event)" ondragleave="kDragLeave(event)" ondrop="kDrop(event,this.dataset.stage)"':'')+'>'
-      +'<div class="kanban-head"><span class="kanban-label" style="color:'+colour+'">'+x(stage)+'</span><span class="kanban-count">'+cards.length+(tot?' · £'+N0(tot):'')+'</span></div>'
+      +((oc)=>oc?'<div class="kanban-head" style="background:'+oc.off+';border-bottom:3px solid '+oc.on+'"><span class="kanban-label" style="color:'+oc.offText+'">'+x(stage)+'</span><span class="kanban-count">'+cards.length+(tot?' · £'+N0(tot):'')+'</span></div>'
+          :'<div class="kanban-head"><span class="kanban-label" style="color:'+colour+'">'+x(stage)+'</span><span class="kanban-count">'+cards.length+(tot?' · £'+N0(tot):'')+'</span></div>')(OWNER_COLOURS[stageOwner(stage)])
       +'<div class="kanban-cards">'+(cards.length?cards.map(c=>card(c,droppable?stage:c.stage)).join(''):'<div class="kanban-empty">Nothing here</div>')+'</div></div>';
   };
   let board=cols.map(st=>colHtml(st,list.filter(c=>c.stage===st),boardColour(p,st),true)).join('');
