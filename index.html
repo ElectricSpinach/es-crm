@@ -222,6 +222,7 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
 .kcard-meta{font-size:11px;color:var(--text2);display:flex;flex-direction:column;gap:2px}
 .kcard-spend{font-family:var(--mono);color:var(--green);font-weight:600;font-size:11px}
 .kcard-move{margin-top:7px;display:flex;gap:4px;flex-wrap:wrap}
+.kcard-movesel{width:100%;padding:3px 6px;font-size:11px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text2);cursor:pointer;font-family:var(--f);outline:none}
 .kcard-move button{padding:2px 7px;font-size:10px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text2);cursor:pointer;font-family:var(--f);transition:all .12s;line-height:1.5}
 .kcard-move button:hover{background:var(--accent-s);color:var(--accent);border-color:var(--accent-s2)}
 .kanban-empty{padding:20px 12px;text-align:center;color:var(--text3);font-size:12px}
@@ -370,15 +371,15 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '2'; // bump on each deploy; must match version.json
-const BUILD_DATE = '25 Nov 26'; // shown in the top-bar version label
+const CRM_VERSION = '3'; // bump on each deploy; must match version.json
+const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
 // Display key -> real orderable customer column
 const SORT_COL_MAP = {ml_subscribed:'ml_any_subscribed', ml_groups:'ml_group_names', conflict:'conflict_kf_code'};
 // Pipeline stages, colours and team are hydrated from the DB at boot (loadPipelineConfig).
 // The literals below are the offline fallback if the config tables are unreachable.
-let PIPELINE_STAGES = ['Prospect','Contacted','Infrastructure Review','Proposal Sent','Won'];
+let PIPELINE_STAGES = ['New Prospect','Emailed','Brief required','Quote shared with client','Won'];
 const DM_CHANNELS = ['LinkedIn','WhatsApp','Teams','Text message','Instagram','Facebook','Other'];
 // Off-Pipeline = parked/not on the board. Never rendered as a column or loaded by the board fetch.
 const OFF_PIPELINE = 'Off-Pipeline';
@@ -388,9 +389,10 @@ let STAGE_COLOURS = {Prospect:'#1d4ed8',Contacted:'#7c3aed','Infrastructure Revi
 let STAGE_META = [];   // [{id,name,colour,sort_order,date_label}] full stage rows
 let TEAM = [];         // [{id,name,active,sort_order}] team members
 // Extra boards beside the sales pipeline. Their cards live in the pipeline_cards table.
-const BOARDS = [{key:'sales',label:'Sales'},{key:'install',label:'Installations'},{key:'annual',label:'Annual Management'}];
-let BOARD_META = {install:[],annual:[]};   // stage rows per extra board
-let BOARD_STAGES = {install:[],annual:[]}; // stage names per extra board
+const BOARDS = [{key:'sales',label:'A/M - Sharn Wins It'},{key:'annual',label:'A/M - Jo Runs It'},{key:'remedials',label:'Remedials & Additional Works - Jo'},{key:'faults',label:'Charger Faults - AI Guru / Fault Pathway - Jo'},{key:'install',label:'Installations Workflow'}];
+const EXTRA_BOARDS = BOARDS.filter(b=>b.key!=='sales').map(b=>b.key); // boards kept in pipeline_cards
+let BOARD_META = {install:[],annual:[],remedials:[],faults:[]};   // stage rows per extra board
+let BOARD_STAGES = {install:[],annual:[],remedials:[],faults:[]}; // stage names per extra board
 let PIPELINES_READY = false;               // true once electric-spinach-pipelines.sql has been run
 let _board = 'sales';
 function boardLabel(p){const b=BOARDS.find(b=>b.key===p);return b?b.label:p;}
@@ -674,7 +676,7 @@ async function renderDashboard(){
   const cardsAll=rCards.data||[];
   const boardCount=(p,st)=>cardsAll.filter(c=>c.pipeline===p&&c.stage===st);
   const instLast=BOARD_STAGES.install[BOARD_STAGES.install.length-1]||'';
-  const activeInstalls=cardsAll.filter(c=>c.pipeline==='install'&&!(c.stage===instLast&&/complete/i.test(instLast))).length;
+  const activeInstalls=cardsAll.filter(c=>c.pipeline==='install'&&c.stage!==instLast).length;
   const boardPanel=p=>{
     const st=BOARD_STAGES[p]||[];const mx=Math.max(1,...st.map(s2=>boardCount(p,s2).length));
     return `<div class="dash-card"><div class="dash-head">${x(boardLabel(p))} by stage <a onclick="_board='${p}';go('pipeline')" style="cursor:pointer;color:var(--accent);text-transform:none;letter-spacing:0">Open board →</a></div><div class="dash-body">${st.length?st.map(s2=>{const cs=boardCount(p,s2);const v=cs.reduce((a,c)=>a+Number(c.value||0),0);const col=boardColour(p,s2);return`<div class="act-item" style="align-items:center;cursor:pointer" onclick="_board='${p}';go('pipeline')">
@@ -702,12 +704,12 @@ async function renderDashboard(){
       ${stat(n(openN),'Open deals','In the pipeline, not yet won','var(--blue)',"_board='sales';go('pipeline')")}
       ${stat('£'+N0(openV),'Open pipeline value','Total of values on open deals','var(--accent)',"go('pipeline')")}
       ${stat(n(wonN),'Won','£'+N0(wonV)+' contract value','var(--green)',"go('pipeline')")}
-      ${PIPELINES_READY?stat(n(activeInstalls),'Active installations','On the Installations board','var(--teal)',"_board='install';go('pipeline')"):''}
+      ${PIPELINES_READY?stat(n(activeInstalls),'Active installations','On the Installations Workflow board','var(--teal)',"_board='install';go('pipeline')"):''}
       ${stat(n(overdue),'Follow-ups overdue',dueToday?dueToday+' more due today':'None else due today',overdue?'var(--red)':'',"_taskFilter='overdue';go('tasks')")}
     </div>
     <div class="dash-grid">
       <div class="dash-card">
-        <div class="dash-head">Sales pipeline by stage <a onclick="_board='sales';go('pipeline')" style="cursor:pointer;color:var(--accent);text-transform:none;letter-spacing:0">Open board →</a></div>
+        <div class="dash-head">${x(boardLabel('sales'))} by stage <a onclick="_board='sales';go('pipeline')" style="cursor:pointer;color:var(--accent);text-transform:none;letter-spacing:0">Open board →</a></div>
         <div class="dash-body">${PIPELINE_STAGES.length?PIPELINE_STAGES.map(st=>{const b=byStage[st];const col=STAGE_COLOURS[st]||'#94a3b8';return`<div class="act-item" style="align-items:center;cursor:pointer" onclick="go('pipeline')">
             <div style="width:150px;flex-shrink:0;font-size:13px;font-weight:600;color:${col}">${x(st)}</div>
             <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:100%;width:${Math.round(b.n/maxN*100)}%;background:${col}"></div></div>
@@ -730,7 +732,7 @@ async function renderDashboard(){
           </tr>`).join('')}</tbody></table>`:'<div class="dash-empty">Every open deal has been contacted in the last 90 days ✓</div>'}
         </div>
       </div>
-      ${PIPELINES_READY?boardPanel('install')+boardPanel('annual'):''}
+      ${PIPELINES_READY?EXTRA_BOARDS.map(boardPanel).join(''):''}
     </div>
   `);
 }
@@ -1289,7 +1291,7 @@ async function loadPipelineConfig(){
       STAGE_COLOURS={};sales.forEach(r=>{STAGE_COLOURS[r.name]=r.colour;});
       STAGE_COLOURS['Off-Pipeline']='#94a3b8';
     }
-    ['install','annual'].forEach(p=>{
+    EXTRA_BOARDS.forEach(p=>{
       BOARD_META[p]=st.data.filter(r=>r.pipeline===p);
       BOARD_STAGES[p]=BOARD_META[p].map(r=>r.name);
     });
@@ -1311,9 +1313,9 @@ function stagesSettingsCard(p='sales'){
       <button class="btn btn-xs" onclick="moveStageOrder('${s.id}',1,'${p}')" ${i===meta.length-1?'disabled':''}>↓</button>
       <button class="btn btn-xs" style="color:var(--red)" onclick="deleteStage('${s.id}')" title="Delete stage">✕</button>
     </div>`).join('');
-  const title=p==='sales'?'Sales Pipeline Stages':boardLabel(p)+' Stages';
+  const title=boardLabel(p)+' Stages';
   const note=p==='sales'
-    ?'The columns on the Sales board, left to right. Set a colour, rename, reorder, or give a stage a date field (e.g. "Proposal date" on Proposal Sent) which then shows on cards and the customer page. "Off-Pipeline" is reserved for parked customers and isn\'t listed here.'
+    ?'The columns on the '+boardLabel('sales')+' board, left to right. Set a colour, rename, reorder, or give a stage a date field (e.g. "Quote date" on Quote shared with client) which then shows on cards and the customer page. "Off-Pipeline" is reserved for parked customers and isn\'t listed here.'
     :'The columns on the '+boardLabel(p)+' board, left to right. Renaming a stage moves every card in it to the new name.';
   return `<div class="settings-card"><div class="settings-head">${title}</div><div class="settings-body">
     <div class="settings-note">${note}</div>
@@ -1335,7 +1337,7 @@ async function addStage(p='sales'){
   await loadPipelineConfig();renderSettings();
 }
 function findStage(id){
-  for(const p of ['sales','install','annual']){const s=stageListFor(p).find(m=>m.id===id);if(s)return{p,s};}
+  for(const p of BOARDS.map(b=>b.key)){const s=stageListFor(p).find(m=>m.id===id);if(s)return{p,s};}
   return null;
 }
 async function updateStage(id,field,val){
@@ -1705,7 +1707,7 @@ async function renderCustomerDetail(id){
             <option value="">— Unassigned —</option>
             ${teamNames().map(n=>`<option value="${x(n)}" ${c.owner===n?'selected':''}>${x(n)}</option>`).join('')}
           </select>`)}
-          ${PIPELINES_READY?['install','annual'].map(p=>{const cd=(crdr.data||[]).find(r=>r.pipeline===p);const opts=BOARD_STAGES[p].map(st=>`<option value="${x(st)}" ${cd&&cd.stage===st?'selected':''}>${x(st)}</option>`).join('')+(cd&&!BOARD_STAGES[p].includes(cd.stage)?`<option value="${x(cd.stage)}" selected>${x(cd.stage)}</option>`:'');return dr(x(boardLabel(p)),`<select onchange="setCustomerBoard('${id}','${p}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none;max-width:100%"><option value="">— Not on this board —</option>${opts}</select>`);}).join(''):''}
+          ${PIPELINES_READY?EXTRA_BOARDS.map(p=>{const cd=(crdr.data||[]).find(r=>r.pipeline===p);const opts=BOARD_STAGES[p].map(st=>`<option value="${x(st)}" ${cd&&cd.stage===st?'selected':''}>${x(st)}</option>`).join('')+(cd&&!BOARD_STAGES[p].includes(cd.stage)?`<option value="${x(cd.stage)}" selected>${x(cd.stage)}</option>`:'');return dr(x(boardLabel(p)),`<select onchange="setCustomerBoard('${id}','${p}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none;max-width:100%"><option value="">— Not on this board —</option>${opts}</select>`);}).join(''):''}
           ${(()=>{const sm=stageMeta(pipeStage);return sm&&sm.date_label?dr(x(sm.date_label),`<input type="date" value="${c.pipeline_date||''}" onchange="updatePipelineDate('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none"/>`):'';})()}
           ${(()=>{const sm=stageMeta(pipeStage);return sm&&sm.value_label?dr(x(sm.value_label),`<span style="font-size:12px;color:var(--text2)">£</span> <input type="number" step="0.01" value="${c.pipeline_value!=null?c.pipeline_value:''}" placeholder="0.00" onchange="updatePipelineValue('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none;width:110px"/>`):'';})()}
           ${dr('Sector',c.store_type?`<span class="tag-chip">${x(c.store_type)}</span>`:'—')}
@@ -1881,7 +1883,7 @@ async function renderPipeline(){
     const col=STAGE_COLOURS[stage]||'#94a3b8';
     const _sm=stageMeta(stage); const valLabel=_sm&&_sm.value_label;
     const cardHtml=cards.length?cards.map(c=>{
-      const mv=PIPELINE_STAGES.filter(s=>s!==stage).map(s=>'<button onclick="moveStage(\''+c.id+'\',\''+s+'\',event)">'+(s==='Won'?'✓ Won':s==='Lost'?'✕ Lost':'→ '+s)+'</button>').join('');
+      const mv='<select class="kcard-movesel" onclick="event.stopPropagation()" onchange="if(this.value)moveStage(\''+c.id+'\',this.value,event)"><option value="">→ Move to…</option>'+PIPELINE_STAGES.filter(s2=>s2!==stage).map(s2=>'<option value="'+x(s2)+'">'+x(s2)+'</option>').join('')+'</select>'+(stage!=='Won'&&PIPELINE_STAGES.includes('Won')?'<button onclick="moveStage(\''+c.id+'\',\'Won\',event)">✓ Won</button>':'');
       const cnotes=notesByCust[c.id]||[];
       const ncount=cnotes.length;
       const notesInner=ncount?cnotes.map(n=>'<div style="padding:6px 9px;border-bottom:1px solid var(--border)"><div style="font-size:12px;white-space:pre-wrap;line-height:1.45">'+x(n.note)+'</div><div style="font-size:10px;color:var(--text3);margin-top:3px"><strong>'+x(n.author||'Unknown')+'</strong> · '+fdt(n.created_at)+((n.author===currentUser()||!n.author||n.author==='Unknown')?' · <a onclick="editNote(\''+n.id+'\');event.stopPropagation()" style="cursor:pointer;color:var(--blue);font-weight:600">edit</a>':'')+'</div></div>').join(''):'<div style="padding:6px 9px;font-size:11px;color:var(--text3)">No notes yet.</div>';
@@ -2080,7 +2082,7 @@ async function addCardNote(id,event){
 }
 
 
-// ═══ EXTRA BOARDS: Installations + Annual Management ═══
+// ═══ EXTRA BOARDS: everything except the first board, kept in pipeline_cards ═══
 let _cardById={};
 function boardTabs(){
   if(!PIPELINES_READY) return '';
@@ -2095,7 +2097,7 @@ async function offerInstallCard(custId,owner){
   if(!PIPELINES_READY||!BOARD_STAGES.install.length)return false;
   const{data}=await sb.from('pipeline_cards').select('id').eq('customer_id',custId).eq('pipeline','install').maybeSingle();
   if(data)return false;
-  if(!confirm('Won! Add this customer to the Installations board?'))return false;
+  if(!confirm('Won! Add this customer to the Installations Workflow board?'))return false;
   const{error}=await sb.from('pipeline_cards').insert({customer_id:custId,pipeline:'install',stage:BOARD_STAGES.install[0],owner:owner||null});
   if(error){alert(error.message);return false;}
   return true;
@@ -2159,7 +2161,7 @@ async function renderBoard(p){
   const card=(c,stage)=>{
     const sm=boardMeta(p,stage);
     const co=c.customers||{};
-    const mv=stages.filter(s2=>s2!==stage).map(s2=>'<button onclick="moveCard(\''+c.id+'\',this.dataset.stage,event)" data-stage="'+x(s2)+'">→ '+x(s2)+'</button>').join('');
+    const mv='<select class="kcard-movesel" onclick="event.stopPropagation()" onchange="if(this.value)moveCard(\''+c.id+'\',this.value,event)"><option value="">→ Move to…</option>'+stages.filter(s2=>s2!==stage).map(s2=>'<option value="'+x(s2)+'">'+x(s2)+'</option>').join('')+'</select>';
     const nt=nextTask[c.customer_id];
     return '<div class="kcard" draggable="true" ondragstart="kDragStart(event,\''+c.id+'\')" ondragend="kDragEnd(event)" onclick="go(\'customer-detail\',{id:\''+c.customer_id+'\'})">'
       +'<div class="kcard-name">'+x(co.company_name||'—')+'</div>'
@@ -2956,7 +2958,7 @@ function renderSettings(){
   setPage(`
     <div>
       ${stagesSettingsCard('sales')}
-      ${PIPELINES_READY?stagesSettingsCard('install')+stagesSettingsCard('annual'):''}
+      ${PIPELINES_READY?EXTRA_BOARDS.map(p=>stagesSettingsCard(p)).join(''):''}
       ${teamSettingsCard()}
       <div class="settings-card">
         <div class="settings-head">Hidden Customers</div>
