@@ -376,7 +376,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '9'; // bump on each deploy; must match version.json
+const CRM_VERSION = '10'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -401,7 +401,7 @@ const EXTRA_BOARDS = BOARDS.filter(b=>b.key!=='sales').map(b=>b.key); // boards 
 // A stage whose name starts "Sharn" or "Jo" is owned by that person: its column heading takes their colour
 function stageOwner(name){name=String(name||'');if(/^sharn\b/i.test(name))return 'sharn';if(/^jo\b/i.test(name))return 'jo';return null;}
 // Checklists: a card in one of these stages must tick every item before it can move on
-const STAGE_CHECKLISTS = {install:{'Sharn: confirmation email to customer (cc Jo)':['PO requested','Final proposal doc only','Clear guidance on grant funding','MPAN','Exact location of chargers','Site access','Software yes/no']}};
+const STAGE_CHECKLISTS = {install:{'Sharn: confirmation email to customer (cc Jo)':['PO requested','Final proposal doc only','Clear guidance on grant funding','MPAN','Exact location of chargers','Site access','Software yes/no'],'Jo: final confirmation email to engineer':['Our final proposal (less costs)','Their quotation','MPAN info','Grant info','Install checklist: site checklist & RAMS deadline']}};
 function stageChecklist(p,stage){return (STAGE_CHECKLISTS[p]||{})[stage]||null;}
 function checklistMissing(card,p){const items=stageChecklist(p,card&&card.stage);if(!items)return [];const done=(card&&card.checklist)||{};return items.filter(i=>!done[i]);}
 function checklistBlocks(card,p,toStage){const missing=checklistMissing(card,p);if(!missing.length)return false;const st=BOARD_STAGES[p]||[];if(st.indexOf(toStage)<=st.indexOf(card.stage))return false;alert('This job can\'t move on yet. Still to tick on "'+card.stage+'":\n\n• '+missing.join('\n• '));return true;}
