@@ -384,7 +384,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '11'; // bump on each deploy; must match version.json
+const CRM_VERSION = '12'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -407,6 +407,8 @@ const OWNER_COLOURS = {sharn:{on:'#38BDF8',onText:'#082F49',off:'#E0F2FE',offBor
 const BOARDS = [{key:'sales',label:'A/M - Sharn Wins It',who:'sharn'},{key:'annual',label:'A/M - Jo Runs It',who:'jo'},{key:'faults',label:'Charger Faults - AI Guru / Fault Pathway - Jo',who:'jo'},{key:'remedials',label:'Remedials & Additional Works - Jo',who:'jo'},{key:'install',label:'Installations Workflow',who:'jo'}];
 const EXTRA_BOARDS = BOARDS.filter(b=>b.key!=='sales').map(b=>b.key); // boards kept in pipeline_cards
 // A stage whose name starts "Sharn" or "Jo" is owned by that person: its column heading takes their colour
+function boardKeyHtml(p){const b=BOARDS.find(b=>b.key===p);const oc=b&&OWNER_COLOURS[b.who];return '<span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:'+(oc?oc.offText:'inherit')+'"><span style="width:9px;height:9px;border-radius:50%;flex-shrink:0;background:'+(oc?oc.on:'#94a3b8')+'"></span>'+x(b?b.label:p)+'</span>';}
+function pipelineBadge(p,stage){const b=BOARDS.find(b=>b.key===p);const oc=b&&OWNER_COLOURS[b.who];return '<span style="display:inline-block;margin:2px 6px 2px 0;padding:3px 10px;border-radius:12px;font-size:12px;line-height:1.4;background:'+(oc?oc.off:'var(--bg)')+';border:1px solid '+(oc?oc.offBorder:'var(--border)')+';color:'+(oc?oc.offText:'var(--text)')+'"><strong>'+x(b?b.label:p)+'</strong> · '+x(stage)+'</span>';}
 function stageOwner(name){name=String(name||'');if(/^sharn\b/i.test(name))return 'sharn';if(/^jo\b/i.test(name))return 'jo';return null;}
 // Checklists: a card in one of these stages must tick every item before it can move on
 const STAGE_CHECKLISTS = {install:{'Sharn: confirmation email to customer (cc Jo)':['PO requested','Final proposal doc only','Clear guidance on grant funding','MPAN','Exact location of chargers','Site access','Software yes/no'],'Jo: final confirmation email to engineer':['Our final proposal (less costs)','Their quotation','MPAN info','Grant info','Install checklist: site checklist & RAMS deadline']}};
@@ -1748,7 +1750,8 @@ async function renderCustomerDetail(id){
         <div class="detail-card">
           <div class="dcard-head"><span class="dcard-title">Company Info</span>${sBadge(c.status)}</div>
           ${dr('Customer Code',`<span style="font-family:var(--mono);font-size:12px">${x(c.kf_code||'—')}</span>`)}
-          ${dr('Pipeline',`<select onchange="updatePipelineStage('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none">
+          ${dr('On pipelines',(()=>{const on=[];if(pipeStage&&pipeStage!=='Off-Pipeline')on.push(pipelineBadge('sales',pipeStage));EXTRA_BOARDS.forEach(p=>{const r=(crdr.data||[]).find(r=>r.pipeline===p);if(r)on.push(pipelineBadge(p,r.stage));});return on.length?on.join(''):'<span style="color:var(--text3)">Not on any pipeline yet</span>';})())}
+          ${dr(boardKeyHtml('sales'),`<select onchange="updatePipelineStage('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none">
             <option value="">— None —</option>
             ${PIPELINE_STAGES.map(s=>`<option value="${s}" ${pipeStage===s?'selected':''}>${s}</option>`).join('')}
             ${pipeStage==='Off-Pipeline'?'<option value="Off-Pipeline" selected>Off-Pipeline (old)</option>':''}
@@ -1757,7 +1760,7 @@ async function renderCustomerDetail(id){
             <option value="">— Unassigned —</option>
             ${teamNames().map(n=>`<option value="${x(n)}" ${c.owner===n?'selected':''}>${x(n)}</option>`).join('')}
           </select>`)}
-          ${PIPELINES_READY?EXTRA_BOARDS.map(p=>{const cd=(crdr.data||[]).find(r=>r.pipeline===p);const opts=BOARD_STAGES[p].map(st=>`<option value="${x(st)}" ${cd&&cd.stage===st?'selected':''}>${x(st)}</option>`).join('')+(cd&&!BOARD_STAGES[p].includes(cd.stage)?`<option value="${x(cd.stage)}" selected>${x(cd.stage)}</option>`:'');return dr(x(boardLabel(p)),`<select onchange="setCustomerBoard('${id}','${p}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none;max-width:100%"><option value="">— Not on this board —</option>${opts}</select>`);}).join(''):''}
+          ${PIPELINES_READY?EXTRA_BOARDS.map(p=>{const cd=(crdr.data||[]).find(r=>r.pipeline===p);const opts=BOARD_STAGES[p].map(st=>`<option value="${x(st)}" ${cd&&cd.stage===st?'selected':''}>${x(st)}</option>`).join('')+(cd&&!BOARD_STAGES[p].includes(cd.stage)?`<option value="${x(cd.stage)}" selected>${x(cd.stage)}</option>`:'');return dr(boardKeyHtml(p),`<select onchange="setCustomerBoard('${id}','${p}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none;max-width:100%"><option value="">— Not on this board —</option>${opts}</select>`);}).join(''):''}
           ${(()=>{const sm=stageMeta(pipeStage);return sm&&sm.date_label?dr(x(sm.date_label),`<input type="date" value="${c.pipeline_date||''}" onchange="updatePipelineDate('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none"/>`):'';})()}
           ${(()=>{const sm=stageMeta(pipeStage);return sm&&sm.value_label?dr(x(sm.value_label),`<span style="font-size:12px;color:var(--text2)">£</span> <input type="number" step="0.01" value="${c.pipeline_value!=null?c.pipeline_value:''}" placeholder="0.00" onchange="updatePipelineValue('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none;width:110px"/>`):'';})()}
           ${dr('Sector',c.store_type?`<span class="tag-chip">${x(c.store_type)}</span>`:'—')}
@@ -1868,8 +1871,8 @@ async function updatePipelineStage(id,stage){
       title:'Marked as Contacted (pipeline stage)',
       occurred_at:now, source:'system', created_by:S.user?.id||null
     });
-    if(S.view==='customer-detail') go('customer-detail',{id});
   }
+  if(S.view==='customer-detail') go('customer-detail',{id});
 }
 
 // ═══ PIPELINE KANBAN ═══
@@ -2158,6 +2161,7 @@ async function setCustomerBoard(custId,p,stage){
     ?await sb.from('pipeline_cards').upsert({customer_id:custId,pipeline:p,stage},{onConflict:'customer_id,pipeline'})
     :await sb.from('pipeline_cards').delete().eq('customer_id',custId).eq('pipeline',p);
   if(res.error){alert(res.error.message);return;}
+  if(S.view==='customer-detail')go('customer-detail',{id:custId});
 }
 async function updateCard(id,field,val){
   const patch={};
