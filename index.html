@@ -371,7 +371,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '6'; // bump on each deploy; must match version.json
+const CRM_VERSION = '7'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -2176,8 +2176,7 @@ async function renderBoard(p){
       +(sm&&sm.date_label?'<div onclick="event.stopPropagation()" style="margin-top:6px;display:flex;align-items:center;gap:5px"><span style="font-size:11px;color:var(--text2);font-weight:500">'+x(sm.date_label)+':</span><input type="date" value="'+(c.stage_date||'')+'" onchange="updateCard(\''+c.id+'\',\'stage_date\',this.value)" style="font-size:11px;padding:2px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)"/></div>':(c.stage_date?'<div style="font-size:11px;color:var(--text2);margin-top:4px">📅 '+fd(c.stage_date)+'</div>':''))
       +(sm&&sm.value_label?'<div onclick="event.stopPropagation()" style="margin-top:6px;display:flex;align-items:center;gap:5px"><span style="font-size:11px;color:var(--text2);font-weight:500">'+x(sm.value_label)+':</span><span style="font-size:11px;color:var(--text2)">£</span><input type="number" step="0.01" value="'+(c.value!=null?c.value:'')+'" placeholder="0.00" onchange="updateCard(\''+c.id+'\',\'value\',this.value)" style="width:90px;font-size:11px;padding:3px 6px;border:1px solid var(--border);border-radius:4px;background:var(--surface);color:var(--text)"/></div>':(c.value?'<div class="kcard-spend" style="margin-top:4px">£'+N2(c.value)+'</div>':''))
       +'<div class="kcard-move" onclick="event.stopPropagation()">'+mv
-      +'<button onclick="event.stopPropagation();showAddTask(\''+c.customer_id+'\')">+ Follow-up</button>'
-      +'<button onclick="removeCard(\''+c.id+'\',event)" style="color:var(--red)">⊘ Off this board</button></div></div>';
+      +'<button onclick="event.stopPropagation();showAddTask(\''+c.customer_id+'\')">+ Follow-up</button></div></div>';
   };
   const colHtml=(stage,cards,colour,droppable)=>{
     const tot=cards.reduce((a,c)=>a+Number(c.value||0),0);
