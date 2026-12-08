@@ -391,7 +391,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '17'; // bump on each deploy; must match version.json
+const CRM_VERSION = '18'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -744,7 +744,7 @@ async function renderDashboard(){
   const sumV=l=>l.reduce((a,c)=>a+Number(c.pipeline_value||0),0);
   const ofBoard=p=>cards.filter(c=>c.pipeline===p);
   const instLast=(BOARD_STAGES.install||[]).slice(-1)[0];
-  const activeInst=ofBoard('install').filter(c=>c.stage!==instLast);
+  const activeInst=ofBoard('install').filter(c=>/installation date set/i.test(c.stage||''));
   const nextInstall=activeInst.map(c=>c.stage_date).filter(d=>d&&d>=today).sort()[0];
   const amCards=ofBoard('annual');
   const m1=today.slice(0,7), nd=new Date(Date.parse(monthStart)+32*dayMs), m2=nd.toISOString().slice(0,7);
