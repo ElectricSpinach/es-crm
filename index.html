@@ -391,7 +391,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '20'; // bump on each deploy; must match version.json
+const CRM_VERSION = '21'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -1775,6 +1775,7 @@ async function renderCustomerDetail(id){
           <div class="dcard-head"><span class="dcard-title">Site</span><button class="btn btn-xs" onclick="showAddEditCustomer('${id}')">Edit</button></div>
           ${dr('Site Name',`<strong style="font-size:14px">${x(c.company_name)}</strong>`)}
           ${dr('Site Address',(()=>{const site=[c.delivery_address_1,c.delivery_address_2,c.delivery_address_3,c.delivery_address_4,c.delivery_postcode].filter(Boolean);const main=[c.address_1,c.address_2,c.address_3,c.address_4,c.postcode].filter(Boolean);const a=main.length?main:site;return a.length?`<span style="font-size:13px;line-height:1.6">${a.map(v=>x(v)).join('<br>')}</span>`:`<a onclick="showAddEditCustomer('${id}')" style="color:var(--accent);cursor:pointer;font-size:12px">+ Add site address</a>`;})())}
+          ${dr('One Drive Number',`<input class="f-input" style="max-width:220px;font-family:var(--mono);font-size:13px;padding:5px 9px" value="${x(c.onedrive_number||'')}" placeholder="Type the number" onchange="saveOneDrive('${id}',this)">`)}
         </div>
 
         <div class="detail-card">
@@ -1797,7 +1798,6 @@ async function renderCustomerDetail(id){
           <div class="dcard-head"><span class="dcard-title">Pipelines &amp; Details</span>${sBadge(c.status)}</div>
           ${dr('Total Value',(()=>{const v=Number(c.pipeline_value||0)+(crdr.data||[]).reduce((a,r)=>a+Number(r.value||0),0);return v?`<strong>£${N2(v)}</strong>`:'—';})())}
           ${dr('Last Contacted',c.last_contacted_at?fd(c.last_contacted_at):'<span style="color:var(--text3)">—</span>')}
-          ${dr('Customer Code',`<span style="font-family:var(--mono);font-size:12px">${x(c.kf_code||'—')}</span>`)}
           ${dr('On pipelines',(()=>{const on=[];if(pipeStage&&pipeStage!=='Off-Pipeline')on.push(pipelineBadge('sales',pipeStage));EXTRA_BOARDS.forEach(p=>{const r=(crdr.data||[]).find(r=>r.pipeline===p);if(r)on.push(pipelineBadge(p,r.stage));});return on.length?on.join(''):'<span style="color:var(--text3)">Not on any pipeline yet</span>';})())}
           ${dr(boardKeyHtml('sales'),`<select onchange="updatePipelineStage('${id}',this.value)" style="border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:12px;font-family:var(--f);background:var(--surface);color:var(--text);outline:none">
             <option value="">— None —</option>
@@ -1868,6 +1868,7 @@ async function renderCustomerDetail(id){
 }
 
 function dr(k,v){return`<div class="drow"><div class="dkey">${k}</div><div class="dval">${v}</div></div>`;}
+async function saveOneDrive(id,el){const v=el.value.trim()||null;el.style.borderColor='var(--border)';const{error}=await sb.from('customers').update({onedrive_number:v}).eq('id',id);el.style.borderColor=error?'#DC2626':'#16A34A';el.title=error?'Not saved: '+error.message:'Saved';}
 
 async function toggleHideCustomer(id,currentlyHidden){
   await sb.from('customers').update({hidden:!currentlyHidden}).eq('id',id);
@@ -3169,7 +3170,7 @@ async function showAddEditCustomer(id){
   openModal(c?'Edit Customer':'Add Customer',`
     <div class="form-row">
       <div><label class="f-label">Company Name *</label><input class="f-input" id="ac-name" value="${x(c?.company_name||'')}"/></div>
-      <div><label class="f-label">Customer Code</label><input class="f-input" id="ac-kf" value="${x(c?c.kf_code||'':nextCode)}" placeholder="e.g. ES-0001"/></div>
+      <div><label class="f-label">One Drive Number</label><input class="f-input" id="ac-od" value="${x(c?.onedrive_number||'')}" placeholder="e.g. OD243"/><input type="hidden" id="ac-kf" value="${x(c?c.kf_code||'':nextCode)}"/></div>
     </div>
     <div class="form-row" style="margin-top:12px">
       <div><label class="f-label">Status</label><select class="f-input" id="ac-status">
@@ -3217,7 +3218,7 @@ async function saveCustomer(id){
   if(!name){err.textContent='Company name is required.';return;}
   err.textContent='';
   const gv=id=>document.getElementById(id)?.value?.trim()||null;
-  const payload={company_name:name,kf_code:gv('ac-kf'),status:document.getElementById('ac-status').value,country_name:gv('ac-country'),notes:gv('ac-notes'),pipeline_stage:document.getElementById('ac-pipe').value||null,owner:document.getElementById('ac-owner')?.value||null,phone:gv('ac-phone'),mobile:gv('ac-mobile'),source:gv('ac-source'),store_type:gv('ac-store-type'),address_1:gv('ac-addr1'),address_2:gv('ac-addr2'),postcode:gv('ac-postcode'),website:gv('ac-website')};
+  const payload={company_name:name,kf_code:gv('ac-kf'),onedrive_number:gv('ac-od'),status:document.getElementById('ac-status').value,country_name:gv('ac-country'),notes:gv('ac-notes'),pipeline_stage:document.getElementById('ac-pipe').value||null,owner:document.getElementById('ac-owner')?.value||null,phone:gv('ac-phone'),mobile:gv('ac-mobile'),source:gv('ac-source'),store_type:gv('ac-store-type'),address_1:gv('ac-addr1'),address_2:gv('ac-addr2'),postcode:gv('ac-postcode'),website:gv('ac-website')};
   const spend=document.getElementById('ac-spend')?.value;if(spend)payload.all_time_spend=parseFloat(spend);
   const email=(gv('ac-email')||'').toLowerCase()||null;
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent='That email address does not look right.';return;}
