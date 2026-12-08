@@ -364,7 +364,7 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
   <div class="main">
     <div id="updateBanner" class="update-banner" style="display:none;background:var(--accent);color:#ffffff" onclick="applyUpdate()"><span style="font-size:24px;color:#ffffff">⟳</span><span style="color:#ffffff;font-weight:600">A new version is available — <u style="color:#ffffff">click here to refresh</u></span></div>
     <div class="topbar">
-      <div class="topbar-title" id="tb-title">Dashboard</div>
+      <div class="topbar-title" id="tb-title">Electric Spinach CRM &amp; Workflows</div>
       <div class="topbar-version" id="topbar-version" title="CRM build version"></div>
       <div class="topbar-sub" id="tb-sub"></div>
       <div class="topbar-right" id="tb-actions"></div>
@@ -391,7 +391,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '16'; // bump on each deploy; must match version.json
+const CRM_VERSION = '17'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -670,7 +670,7 @@ function go(view,params={}){
   const mc=document.getElementById('main-content');
   mc.className='page';
   setLoading();
-  if(view==='dashboard'){setTitle('Dashboard');renderDashboard();}
+  if(view==='dashboard'){setTitle('Electric Spinach CRM & Workflows');renderDashboard();}
   else if(view==='customers'){
     setTitle('Customers');
     setActions(`<button class="btn btn-primary btn-sm" onclick="showAddEditCustomer(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Customer</button>`);
