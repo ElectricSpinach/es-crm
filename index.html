@@ -391,7 +391,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '21'; // bump on each deploy; must match version.json
+const CRM_VERSION = '22'; // bump on each deploy; must match version.json
 const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -537,10 +537,14 @@ sb.auth.onAuthStateChange((event, session)=>{
   document.getElementById('auth-pass').addEventListener('keydown',e=>e.key==='Enter'&&doLogin());
 })();
 
+const ADMIN_EMAILS=['david@electricspinach.co.uk'];
+function isAdmin(){return ADMIN_EMAILS.includes(String(S.user?.email||'').toLowerCase());}
+const ADMIN_VIEWS=['import','import-activity','settings'];
 async function boot(){
   document.getElementById('auth-screen').hidden=true;
   document.getElementById('app').hidden=false;
   document.getElementById('sb-email').textContent=S.user.email;
+  ADMIN_VIEWS.forEach(v=>{const el=document.getElementById('nav-'+v);if(el)el.style.display=isAdmin()?'':'none';});
   { const tv=document.getElementById('topbar-version'); if(tv) tv.textContent='v'+CRM_VERSION+' · '+BUILD_DATE; }
   await Promise.all([loadEtypes(),loadTags(),loadSettings(),loadColPrefs(),loadCampaigns(),loadPipelineConfig()]);
   setCurrentUser(defaultUserName());
@@ -660,6 +664,7 @@ async function doLogout(){
 
 // ═══ NAVIGATION ═══
 function go(view,params={}){
+  if(ADMIN_VIEWS.includes(view)&&!isAdmin())view='dashboard';
   S.view=view;
   document.querySelectorAll('.sb-item').forEach(el=>el.classList.remove('active'));
   const nav=document.getElementById('nav-'+(view==='customer-detail'?'customers':view));
@@ -673,7 +678,7 @@ function go(view,params={}){
   if(view==='dashboard'){setTitle('Electric Spinach CRM & Workflows');renderDashboard();}
   else if(view==='customers'){
     setTitle('Customers');
-    setActions(`<button class="btn btn-primary btn-sm" onclick="showAddEditCustomer(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Customer</button>`);
+    setActions(`<button class="btn btn-primary btn-sm" onclick="S._newLead=null;showAddEditCustomer(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Customer</button>`);
     renderCustomers();
   }
   else if(view==='customer-detail'){S.custId=params.id;setTitle('Customer');renderCustomerDetail(params.id);}
@@ -1766,7 +1771,7 @@ async function renderCustomerDetail(id){
         ${c.hidden?'Restore':'Hide'}
       </button>
       <button class="btn btn-primary btn-sm" onclick="showAddEditCustomer('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit</button>
-      <button class="btn btn-sm" style="color:var(--red);border-color:var(--red)" onclick="deleteCustomer('${id}')" title="Permanently delete this customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Delete</button>
+      ${isAdmin()?`<button class="btn btn-sm" style="color:var(--red);border-color:var(--red)" onclick="deleteCustomer('${id}')" title="Permanently delete this customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Delete</button>`:''}
     </div>
     <div id="ml-status"></div>
     <div style="display:grid;grid-template-columns:minmax(320px,600px) 1fr;gap:16px;align-items:start">
@@ -1875,6 +1880,7 @@ async function toggleHideCustomer(id,currentlyHidden){
   go('customer-detail',{id});
 }
 async function deleteCustomer(id){
+  if(!isAdmin()){alert('Only David can delete customers. Use Hide, or move the tile to On ice.');return;}
   const{data:c}=await sb.from('customers').select('company_name').eq('id',id).single();
   if(!c)return;
   let msg='Permanently delete "'+(c.company_name||'this customer')+'"?\n\nThis also removes their contacts, activity, notes and campaign links, and cannot be undone. To keep the record but take it out of lists, use Hide instead.';
@@ -2009,6 +2015,7 @@ async function renderPipeline(){
     +'<select id="pipe-stage-sel" class="f-input" style="width:180px;padding:7px 12px">'+stageOpts+'</select>'
     +'<select id="pipe-owner-sel" class="f-input" style="width:160px;padding:7px 12px"><option value="">— Owner —</option>'+teamNames().map(n=>'<option value="'+x(n)+'">'+x(n)+'</option>').join('')+'</select>'
     +'<button class="btn btn-primary btn-sm" onclick="pipeAddSelected()">Add to Pipeline</button>'
+    +'<span style="font-size:12px;color:var(--text3)">or</span><button class="btn btn-sm" style="background:#ec4899;border-color:#ec4899;color:#fff;font-weight:600" onclick="newLead()">+ New lead</button>'
     +'<span id="pipe-msg" style="font-size:12px;color:var(--green)"></span>'
     +'</div><input type="hidden" id="pipe-sel-id" value=""/></div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-shrink:0"><span style="font-size:12px;color:var(--text2);font-weight:500">View pipeline for:</span><select onchange="setPipeOwnerFilter(this.value)" style="font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer"><option value="">All owners</option>'+teamNames().map(nm=>'<option value="'+x(nm)+'" '+(_pipeOwnerFilter===nm?'selected':'')+'>'+x(nm)+'</option>').join('')+'<option value="__none__" '+(_pipeOwnerFilter==='__none__'?'selected':'')+'>Unassigned</option></select><span style="font-size:13px;color:#DC2626;font-weight:600">* @Sharn: when creating a tile, format = SITE NAME &amp; City, e.g. &quot;123 Vine St, LONDON&quot;</span><span style="margin-left:auto;font-size:12px;color:var(--text2)">'+pipeSummary(_cust)+'</span></div>'
@@ -2309,6 +2316,7 @@ async function renderBoard(p){
     +'<select id="pipe-stage-sel" class="f-input" style="width:200px;padding:7px 12px">'+stageOpts+'</select>'
     +'<select id="pipe-owner-sel" class="f-input" style="width:160px;padding:7px 12px"><option value="">— Owner —</option>'+teamNames().map(n=>'<option value="'+x(n)+'">'+x(n)+'</option>').join('')+'</select>'
     +'<button class="btn btn-primary btn-sm" onclick="pipeAddSelected()">Add to Board</button>'
+    +'<span style="font-size:12px;color:var(--text3)">or</span><button class="btn btn-sm" style="background:#ec4899;border-color:#ec4899;color:#fff;font-weight:600" onclick="newLead()">+ New lead</button>'
     +'<span id="pipe-msg" style="font-size:12px;color:var(--green)"></span>'
     +'</div><input type="hidden" id="pipe-sel-id" value=""/></div>'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-shrink:0"><span style="font-size:12px;color:var(--text2);font-weight:500">View board for:</span><select onchange="setPipeOwnerFilter(this.value)" style="font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer"><option value="">All owners</option>'+teamNames().map(nm=>'<option value="'+x(nm)+'" '+(_pipeOwnerFilter===nm?'selected':'')+'>'+x(nm)+'</option>').join('')+'<option value="__none__" '+(_pipeOwnerFilter==='__none__'?'selected':'')+'>Unassigned</option></select>'
@@ -3113,6 +3121,17 @@ function openModal(title,body,foot,large=false){
   document.getElementById('modal-box').className='modal'+(large?' modal-lg':'');
   document.getElementById('modal-overlay').hidden=false;
 }
+function newLead(){
+  S._newLead={board:_board||'sales',stage:document.getElementById('pipe-stage-sel')?.value||'',owner:document.getElementById('pipe-owner-sel')?.value||(teamNames().includes(currentUser())?currentUser():'')};
+  const nl=S._newLead;
+  showAddEditCustomer(null).then(()=>{
+    if(S._newLead!==nl)return;
+    const p=document.getElementById('ac-pipe');if(p)p.value=nl.board==='sales'?nl.stage:'';
+    const o=document.getElementById('ac-owner');if(o&&nl.owner)o.value=nl.owner;
+    const t=document.querySelector('#modal-overlay .modal-title');if(t)t.textContent='New lead – '+boardLabel(nl.board)+(nl.stage?' · '+nl.stage:'');
+    const n=document.getElementById('ac-name');if(n){n.placeholder='SITE NAME, POST CODE, TOWN  e.g. 123 Vine St, SW1A 1AA, LONDON';n.focus();}
+  });
+}
 function closeModal(){const o=document.getElementById('modal-overlay');o.hidden=true;o.style.zIndex='';if(_dup){const d=_dup;_dup=null;d.resolve(false);}}
 
 function showLogEvent(custId){
@@ -3226,6 +3245,7 @@ async function saveCustomer(id){
     const dups=await findPipelineDupes(name,id||null,payload.owner);
     if(dups.length && !dupConfirm(dups))return;
   }
+  const nl=id?null:S._newLead;
   const{data:saved,error}=id?await sb.from('customers').update(payload).eq('id',id):await sb.from('customers').insert(payload).select('id').single();
   if(error){err.textContent=error.message;return;}
   // New customer with an email: store it as the primary contact (emails live in contacts)
@@ -3243,6 +3263,11 @@ async function saveCustomer(id){
       else if(ect)r=(ect.first_name||ect.last_name||ect.phone||ect.role)?await sb.from('contacts').update({email:null}).eq('id',ect.id):await sb.from('contacts').delete().eq('id',ect.id);
       if(r.error){err.textContent='Customer saved, but the email was not: '+r.error.message;return;}
     }
+  }
+  if(nl&&saved?.id){
+    S._newLead=null;
+    if(nl.board!=='sales'&&PIPELINES_READY){const r=await sb.from('pipeline_cards').upsert({customer_id:saved.id,pipeline:nl.board,stage:nl.stage||null,owner:nl.owner||null},{onConflict:'customer_id,pipeline'});if(r.error){err.textContent='Saved, but not added to the board: '+r.error.message;return;}}
+    closeModal();refreshCounts();_board=nl.board;go('pipeline');return;
   }
   closeModal();refreshCounts();
   if(id)go('customer-detail',{id});
