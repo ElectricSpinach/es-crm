@@ -109,6 +109,11 @@ textarea.f-input{resize:vertical;min-height:72px}
 .tb-search input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.45)}
 #main-content .search-wrap{display:none}
 .tbq-hide{display:none!important}
+.eng-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(140px,1fr) minmax(220px,1.3fr) minmax(180px,1.3fr) auto;gap:14px;align-items:start;padding:11px 16px;border-bottom:1px solid var(--border)}
+.eng-row:last-child{border-bottom:none}
+.eng-row:not(.eng-head):hover{background:var(--bg)}
+.eng-head{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);background:var(--surface2)}
+@media(max-width:900px){.eng-row{grid-template-columns:1fr 1fr}}
 .page{flex:1;overflow-y:auto;padding:20px}
 .page-kanban{flex:1;overflow:hidden;display:flex;flex-direction:column}
 /* BUTTONS */
@@ -374,6 +379,7 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
       <button class="sb-item" id="nav-customers" onclick="go('customers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Sites<span class="sb-badge" id="sb-cc"></span></button>
       <button class="sb-item" id="nav-contacts" onclick="go('contacts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c.8-1.8 2.2-2.7 4-2.7s3.2.9 4 2.7"/></svg>Contacts</button>
       <button class="sb-item" id="nav-pipeline" onclick="go('pipeline')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="4" height="18" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="5" width="4" height="16" rx="1"/></svg>Pipeline</button>
+      <button class="sb-item" id="nav-engineers" onclick="go('engineers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Engineers</button>
       <button class="sb-item" id="nav-tasks" onclick="go('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Follow-ups<span class="sb-badge" id="sb-task-cc" title="Due today or overdue"></span></button>
       <button class="sb-item" id="nav-starred" onclick="go('starred')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Starred<span class="sb-badge" id="sb-star-cc"></span></button>
       <button class="sb-item" id="nav-campaigns" onclick="go('campaigns')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Campaigns</button>
@@ -419,7 +425,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '26'; // bump on each deploy; must match version.json
+const CRM_VERSION = '27'; // bump on each deploy; must match version.json
 const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -717,6 +723,11 @@ function go(view,params={}){
     renderPipelineView();
   }
   else if(view==='contacts'){setTitle('Contacts');_ctAll=null;renderContacts();}
+  else if(view==='engineers'){
+    setTitle('Engineers');
+    setActions(`<button class="btn btn-primary btn-sm" onclick="showEditEngineer(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Engineer</button>`);
+    renderEngineers();
+  }
   else if(view==='starred'){setTitle('Starred Pipeline Sites');renderStarred();}
   else if(view==='import'){setTitle('Import Centre');renderImport();}
   else if(view==='import-activity'){setTitle('Import Activities');renderImportActivity();}
@@ -740,7 +751,8 @@ const TB_SEARCH={
   contacts:{ph:'Search contacts – name, role, site, email, phone…',get:()=>_ctSearch||''},
   pipeline:{ph:'Search this board – site or contact name…',get:()=>_tbDomQ.pipeline||''},
   tasks:{ph:'Search follow-ups – title, site, owner…',get:()=>_tbDomQ.tasks||''},
-  starred:{ph:'Search pipeline sites…',get:()=>_starSearch||''}
+  starred:{ph:'Search pipeline sites…',get:()=>_starSearch||''},
+  engineers:{ph:'Search engineers – company, name, area, email, phone…',get:()=>_engSearch||''}
 };
 let _tbDomQ={pipeline:'',tasks:''};
 function tbSearchSetup(view){
@@ -754,6 +766,7 @@ function tbSearch(v){
   if(view==='customers')custSearch(v);
   else if(view==='contacts')ctSearch(v);
   else if(view==='starred')starSearch(v);
+  else if(view==='engineers')engSearch(v);
   else if(view==='pipeline'||view==='tasks'){_tbDomQ[view]=v;tbApplyDomFilter();}
 }
 // Pipeline and Follow-ups filter the cards already on screen (and again whenever they redraw)
@@ -3705,6 +3718,73 @@ function siteContactHint(r){
   const hits=r.contacts.filter(c=>{const t=[c.first_name,c.last_name,c.email,c.phone,c.role].filter(Boolean).join(' ').toLowerCase();return words.some(w=>t.includes(w));});
   if(!hits.length)return '';
   return hits.slice(0,2).map(c=>'<div class="site-ct-hint">👤 '+x(ctName(c)||c.email||'')+(c.role?' · '+x(c.role):'')+(c.phone?' · ☎ '+x(c.phone):'')+'</div>').join('');
+}
+
+// ═══ ENGINEERS ═══
+// Our engineers / installers: company, name, email, phone, office address, notes.
+let _engAll=null, _engSearch='';
+async function renderEngineers(){
+  const{data,error}=await sb.from('engineers').select('*').order('company_name',{ascending:true,nullsFirst:false}).order('name');
+  if(error){setPage('<div style="padding:32px;color:var(--red)"><strong>Error:</strong> '+x(error.message)+'</div>');return;}
+  _engAll=data||[];
+  setPage('<div class="eng-wrap"><div id="eng-count" style="font-size:12px;color:var(--text3);margin-bottom:8px"></div><div class="ct-list" id="eng-list"></div></div>');
+  renderEngineerList();
+}
+function engSearch(v){_engSearch=v;clearTimeout(window._engT);window._engT=setTimeout(renderEngineerList,120);}
+function renderEngineerList(){
+  const box=document.getElementById('eng-list');if(!box)return;
+  const words=_engSearch.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows=(_engAll||[]).filter(e=>{const t=[e.company_name,e.name,e.email,e.phone,e.office_address,e.notes].filter(Boolean).join(' ').toLowerCase();return words.every(w=>t.includes(w));});
+  const cnt=document.getElementById('eng-count');if(cnt)cnt.textContent=rows.length+' engineer'+(rows.length===1?'':'s');
+  if(!rows.length){box.innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-size:13px">'+((_engAll||[]).length?'No engineers match your search.':'No engineers yet. Click <strong>+ Add Engineer</strong> at the top right to add the first one.')+'</div>';return;}
+  box.innerHTML='<div class="eng-row eng-head"><div>Company</div><div>Name</div><div>Contact</div><div>Office address</div><div></div></div>'+rows.map(e=>{
+    const ph=e.phone?'<div class="ct-line"><a href="tel:'+x(String(e.phone).replace(/[^0-9+]/g,''))+'">☎ '+x(e.phone)+'</a><button class="ct-copy" title="Copy" data-copy="'+x(e.phone)+'" onclick="ctCopy(event,this.dataset.copy)">⧉</button></div>':'<div class="ct-line ct-none">No phone</div>';
+    const em=e.email?'<div class="ct-line"><a href="mailto:'+x(e.email)+'">✉ '+x(e.email)+'</a><button class="ct-copy" title="Copy" data-copy="'+x(e.email)+'" onclick="ctCopy(event,this.dataset.copy)">⧉</button></div>':'<div class="ct-line ct-none">No email</div>';
+    return '<div class="eng-row">'
+      +'<div class="contact-name">'+x(e.company_name||'—')+'</div>'
+      +'<div><div style="font-size:13px">'+x(e.name||'—')+'</div>'+(e.notes?'<div class="contact-meta" style="white-space:pre-wrap">'+x(e.notes)+'</div>':'')+'</div>'
+      +'<div>'+ph+em+'</div>'
+      +'<div style="font-size:12.5px;white-space:pre-wrap;color:var(--text2)">'+x(e.office_address||'—')+'</div>'
+      +'<div><button class="btn btn-xs" onclick="showEditEngineer(\''+e.id+'\')">Edit</button></div>'
+      +'</div>';
+  }).join('');
+}
+function showEditEngineer(id){
+  const e=id?(_engAll||[]).find(r=>r.id===id):{};
+  if(id&&!e)return;
+  openModal(id?'Edit Engineer':'Add Engineer',`
+    <div class="form-row">
+      <div><label class="f-label">Company Name</label><input class="f-input" id="en-co" value="${x(e.company_name||'')}"/></div>
+      <div><label class="f-label">Name</label><input class="f-input" id="en-name" value="${x(e.name||'')}"/></div>
+    </div>
+    <div class="form-row" style="margin-top:12px">
+      <div><label class="f-label">Contact Email</label><input class="f-input" id="en-email" type="email" value="${x(e.email||'')}"/></div>
+      <div><label class="f-label">Contact Number</label><input class="f-input" id="en-phone" type="tel" value="${x(e.phone||'')}"/></div>
+    </div>
+    <div style="margin-top:12px"><label class="f-label">Office Address</label><textarea class="f-input" id="en-addr" rows="3">${x(e.office_address||'')}</textarea></div>
+    <div style="margin-top:12px"><label class="f-label">Notes</label><textarea class="f-input" id="en-notes" rows="3" placeholder="e.g. areas covered, charger brands, day rate">${x(e.notes||'')}</textarea></div>
+    <div id="en-err" class="inline-err"></div>`,
+    (id&&isAdmin()?`<button class="btn" style="color:var(--red);margin-right:auto" onclick="deleteEngineer('${id}')">Delete</button>`:'')
+    +`<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="en-save" onclick="saveEngineer('${id||''}')">${id?'Save':'Add Engineer'}</button>`);
+  setTimeout(()=>{const f=document.getElementById('en-co');if(f)f.focus();},50);
+}
+async function saveEngineer(id){
+  const v=k=>document.getElementById(k).value.trim();
+  const p={company_name:v('en-co')||null,name:v('en-name')||null,email:v('en-email')||null,phone:v('en-phone')||null,office_address:v('en-addr')||null,notes:v('en-notes')||null,updated_at:new Date().toISOString()};
+  const err=document.getElementById('en-err');
+  if(!p.company_name&&!p.name){err.textContent='Please enter a company name or a name.';return;}
+  const btn=document.getElementById('en-save');btn.disabled=true;
+  const{error}=id?await sb.from('engineers').update(p).eq('id',id):await sb.from('engineers').insert(p);
+  if(error){err.textContent=error.message;btn.disabled=false;return;}
+  closeModal();renderEngineers();
+}
+async function deleteEngineer(id){
+  if(!isAdmin()){alert('Only David can delete engineers.');return;}
+  const e=(_engAll||[]).find(r=>r.id===id)||{};
+  if(!confirm('Delete '+(e.name||e.company_name||'this engineer')+'?\n\nThis cannot be undone.'))return;
+  const{error}=await sb.from('engineers').delete().eq('id',id);
+  if(error){alert('Delete failed: '+error.message);return;}
+  closeModal();renderEngineers();
 }
 
 // ═══ FOLLOW-UPS ═══
