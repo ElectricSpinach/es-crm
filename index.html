@@ -103,6 +103,12 @@ textarea.f-input{resize:vertical;min-height:72px}
 .topbar-version{font-size:11px;color:var(--text3);font-family:var(--mono);padding:2px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;font-weight:500}
 .topbar-sub{font-size:12px;color:#FFE3F1}
 .topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.tb-search{position:relative;display:flex;align-items:center;margin-left:18px;flex:0 1 380px;min-width:180px}
+.tb-search svg{position:absolute;left:11px;width:15px;height:15px;color:#9a3a6c;pointer-events:none}
+.tb-search input{width:100%;border:none;border-radius:20px;padding:8px 14px 8px 34px;font-family:var(--f);font-size:13px;background:#fff;color:var(--text);outline:none;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tb-search input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+#main-content .search-wrap{display:none}
+.tbq-hide{display:none!important}
 .page{flex:1;overflow-y:auto;padding:20px}
 .page-kanban{flex:1;overflow:hidden;display:flex;flex-direction:column}
 /* BUTTONS */
@@ -388,6 +394,7 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
       <div class="topbar-title" id="tb-title">Electric Spinach CRM &amp; Workflows</div>
       <div class="topbar-version" id="topbar-version" title="CRM build version"></div>
       <div class="topbar-sub" id="tb-sub"></div>
+      <div class="tb-search" id="tb-search" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="tb-q" type="search" autocomplete="off" oninput="tbSearch(this.value)"/></div>
       <div class="topbar-right" id="tb-actions"></div>
     </div>
     <div id="main-content" class="page"></div>
@@ -412,7 +419,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '25'; // bump on each deploy; must match version.json
+const CRM_VERSION = '26'; // bump on each deploy; must match version.json
 const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -692,6 +699,7 @@ function go(view,params={}){
   if(nav)nav.classList.add('active');
   document.getElementById('tb-actions').innerHTML='';
   document.getElementById('tb-sub').textContent='';
+  tbSearchSetup(view);
   // Reset page class
   const mc=document.getElementById('main-content');
   mc.className='page';
@@ -726,6 +734,54 @@ function go(view,params={}){
   else if(view==='settings'){setTitle('Settings');renderSettings();}
 }
 function setTitle(t){document.getElementById('tb-title').textContent=t;}
+// ── Search box in the pink top banner (Sites, Contacts, Pipeline, Follow-ups, Starred) ──
+const TB_SEARCH={
+  customers:{ph:'Search sites – name, address, postcode, contact, email, phone…',get:()=>S.custSearch||''},
+  contacts:{ph:'Search contacts – name, role, site, email, phone…',get:()=>_ctSearch||''},
+  pipeline:{ph:'Search this board – site or contact name…',get:()=>_tbDomQ.pipeline||''},
+  tasks:{ph:'Search follow-ups – title, site, owner…',get:()=>_tbDomQ.tasks||''},
+  starred:{ph:'Search pipeline sites…',get:()=>_starSearch||''}
+};
+let _tbDomQ={pipeline:'',tasks:''};
+function tbSearchSetup(view){
+  const box=document.getElementById('tb-search'),inp=document.getElementById('tb-q');if(!box||!inp)return;
+  const cfg=TB_SEARCH[view];
+  box.style.display=cfg?'':'none';
+  if(cfg){inp.placeholder=cfg.ph;inp.value=cfg.get();}
+}
+function tbSearch(v){
+  const view=S.view;
+  if(view==='customers')custSearch(v);
+  else if(view==='contacts')ctSearch(v);
+  else if(view==='starred')starSearch(v);
+  else if(view==='pipeline'||view==='tasks'){_tbDomQ[view]=v;tbApplyDomFilter();}
+}
+// Pipeline and Follow-ups filter the cards already on screen (and again whenever they redraw)
+function tbApplyDomFilter(){
+  const view=S.view;if(view!=='pipeline'&&view!=='tasks')return;
+  const words=String(_tbDomQ[view]||'').toLowerCase().split(/\s+/).filter(Boolean);
+  const mc=document.getElementById('main-content');if(!mc)return;
+  const items=mc.querySelectorAll(view==='pipeline'?'.kcard':'.task-item');
+  items.forEach(el=>{
+    let t;
+    if(view==='pipeline'){t=[el.querySelector('.kcard-name'),el.querySelector('.kcontacts')].map(n=>n?n.textContent:'').join(' ');}
+    else t=el.textContent;
+    t=t.toLowerCase();
+    const ok=!words.length||words.every(w=>t.includes(w));
+    el.classList.toggle('tbq-hide',!ok);
+  });
+  // On a board, hide the columns that have no matching tiles so the matches sit side by side
+  if(view==='pipeline')mc.querySelectorAll('.kanban-col').forEach(col=>{
+    const any=[...col.querySelectorAll('.kcard')].some(c=>!c.classList.contains('tbq-hide'));
+    col.classList.toggle('tbq-hide',words.length>0&&!any);
+  });
+}
+(function(){
+  let t=null;
+  const start=()=>{const mc=document.getElementById('main-content');if(!mc)return setTimeout(start,300);
+    new MutationObserver(()=>{if((S.view==='pipeline'||S.view==='tasks')&&_tbDomQ[S.view]){clearTimeout(t);t=setTimeout(tbApplyDomFilter,60);}}).observe(mc,{childList:true,subtree:true});};
+  start();
+})();
 function setActions(h){document.getElementById('tb-actions').innerHTML=h;}
 function setLoading(){document.getElementById('main-content').className='page';document.getElementById('main-content').innerHTML='<div class="loading-page"><span class="spinner"></span> Loading…</div>';}
 function setPage(h,cls='page'){const el=document.getElementById('main-content');el.className=cls;el.innerHTML=h;}
@@ -3494,7 +3550,7 @@ function ctGroups(list){
     G.sites=r.map(c=>({id:c.customer_id,name:(c.customers&&c.customers.company_name)||'(no site)',primary:!!c.is_primary}));
     G.text=[G.name,G.email,G.role,...G.phones,...G.phones.map(p=>p.replace(/\D/g,'')),...G.sites.map(s=>s.name)].join(' ').toLowerCase();
     return G;
-  }).sort((a,b)=>(a.name||a.email||'~').toLowerCase().localeCompare((b.name||b.email||'~').toLowerCase()));
+  }).sort((a,b)=>((a.name?0:1)-(b.name?0:1))||(a.name||a.email||'~').toLowerCase().localeCompare((b.name||b.email||'~').toLowerCase()));
 }
 async function renderContacts(){
   try{ if(!_ctAll)_ctAll=await loadAllContacts(); }
@@ -3515,7 +3571,7 @@ async function renderContacts(){
     </div>
     <div class="ct-list" id="ct-list"></div>`);
   renderContactList();
-  const el=document.getElementById('ct-search');if(el&&!_ctSearch)el.focus();
+  const el=document.getElementById('tb-q');if(el&&!_ctSearch)el.focus();
 }
 function ctSearch(v){_ctSearch=v;clearTimeout(window._ctT);window._ctT=setTimeout(renderContactList,120);}
 function ctSetFilter(f){_ctFilter=f;renderContacts();}
