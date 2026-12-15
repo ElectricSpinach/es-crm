@@ -312,7 +312,7 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
       <div class="brand-dot"><svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="#fff" stroke="none"/></svg></div>
       <div class="auth-name">Electric Spinach CRM</div>
     </div>
-    <div class="auth-sub">Customers, pipeline and follow-ups</div>
+    <div class="auth-sub">Sites, pipeline and follow-ups</div>
     <div id="auth-login-panel">
       <div class="auth-err" id="auth-err"></div>
       <label class="f-label">Email</label>
@@ -345,13 +345,13 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
     </div>
     <div class="sb-nav">
       <button class="sb-item" id="nav-dashboard" onclick="go('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
-      <button class="sb-item" id="nav-customers" onclick="go('customers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customers<span class="sb-badge" id="sb-cc"></span></button>
+      <button class="sb-item" id="nav-customers" onclick="go('customers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Sites<span class="sb-badge" id="sb-cc"></span></button>
       <button class="sb-item" id="nav-pipeline" onclick="go('pipeline')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="4" height="18" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="5" width="4" height="16" rx="1"/></svg>Pipeline</button>
       <button class="sb-item" id="nav-tasks" onclick="go('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Follow-ups<span class="sb-badge" id="sb-task-cc" title="Due today or overdue"></span></button>
       <button class="sb-item" id="nav-starred" onclick="go('starred')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Starred<span class="sb-badge" id="sb-star-cc"></span></button>
       <button class="sb-item" id="nav-campaigns" onclick="go('campaigns')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Campaigns</button>
       <div class="sb-divider"></div>
-      <button class="sb-item" id="nav-import" onclick="go('import')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Import Customers</button>
+      <button class="sb-item" id="nav-import" onclick="go('import')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Import Sites</button>
       <button class="sb-item" id="nav-import-activity" onclick="go('import-activity')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Import Activities</button>
       <button class="sb-item" id="nav-rules" onclick="go('rules')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/><line x1="9" y1="9" x2="11" y2="9"/></svg>Business Rules</button>
       <button class="sb-item" id="nav-settings" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
@@ -391,11 +391,11 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '23'; // bump on each deploy; must match version.json
-const BUILD_DATE = '7 Dec 26'; // shown in the top-bar version label
+const CRM_VERSION = '24'; // bump on each deploy; must match version.json
+const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
-// Display key -> real orderable customer column
+// Display key -> real orderable site column
 const SORT_COL_MAP = {ml_subscribed:'ml_any_subscribed', ml_groups:'ml_group_names', conflict:'conflict_kf_code'};
 // Pipeline stages, colours and team are hydrated from the DB at boot (loadPipelineConfig).
 // The literals below are the offline fallback if the config tables are unreachable.
@@ -418,7 +418,7 @@ function boardKeyHtml(p){const b=BOARDS.find(b=>b.key===p);const oc=b&&OWNER_COL
 function pipelineBadge(p,stage){const b=BOARDS.find(b=>b.key===p);const oc=b&&OWNER_COLOURS[b.who];return '<span style="display:inline-block;margin:2px 6px 2px 0;padding:3px 10px;border-radius:12px;font-size:12px;line-height:1.4;background:'+(oc?oc.off:'var(--bg)')+';border:1px solid '+(oc?oc.offBorder:'var(--border)')+';color:'+(oc?oc.offText:'var(--text)')+'"><strong>'+x(b?b.label:p)+'</strong> · '+x(stage)+'</span>';}
 function stageOwner(name){name=String(name||'');if(/^sharn\b/i.test(name))return 'sharn';if(/^jo\b/i.test(name))return 'jo';return null;}
 // Checklists: a card in one of these stages must tick every item before it can move on
-const STAGE_CHECKLISTS = {install:{'Sharn: confirmation email to customer (cc Jo)':['PO requested','Final proposal doc only','Clear guidance on grant funding','MPAN','Exact location of chargers','Site access','Software yes/no'],'Jo: final confirmation email to engineer':['Our final proposal (less costs)','Their quotation','MPAN info','Grant info','Install checklist: site checklist & RAMS deadline']}};
+const STAGE_CHECKLISTS = {install:{'Sharn: confirmation email to site (cc Jo)':['PO requested','Final proposal doc only','Clear guidance on grant funding','MPAN','Exact location of chargers','Site access','Software yes/no'],'Jo: final confirmation email to engineer':['Our final proposal (less costs)','Their quotation','MPAN info','Grant info','Install checklist: site checklist & RAMS deadline']}};
 // Contacts shown on the front of every pipeline card
 let CARD_CONTACTS={};
 async function loadCardContacts(ids){
@@ -473,7 +473,7 @@ let S = {
 
 const ALL_COLS = [
   // Identity & status
-  {key:'kf_code',            label:'Customer Code'},
+  {key:'kf_code',            label:'Site Code'},
   {key:'status',             label:'Status'},
   {key:'store_type',         label:'Sector'},
   {key:'source',             label:'Source'},
@@ -677,17 +677,17 @@ function go(view,params={}){
   setLoading();
   if(view==='dashboard'){setTitle('Electric Spinach CRM & Workflows');renderDashboard();}
   else if(view==='customers'){
-    setTitle('Customers');
-    setActions(`<button class="btn btn-primary btn-sm" onclick="S._newLead=null;showAddEditCustomer(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Customer</button>`);
+    setTitle('Sites');
+    setActions(`<button class="btn btn-primary btn-sm" onclick="S._newLead=null;showAddEditCustomer(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Site</button>`);
     renderCustomers();
   }
-  else if(view==='customer-detail'){S.custId=params.id;setTitle('Customer');renderCustomerDetail(params.id);}
+  else if(view==='customer-detail'){S.custId=params.id;setTitle('Site');renderCustomerDetail(params.id);}
   else if(view==='pipeline'){
     setTitle('Pipeline');
     mc.className='page-kanban';
     renderPipelineView();
   }
-  else if(view==='starred'){setTitle('Starred Pipeline Customers');renderStarred();}
+  else if(view==='starred'){setTitle('Starred Pipeline Sites');renderStarred();}
   else if(view==='import'){setTitle('Import Centre');renderImport();}
   else if(view==='import-activity'){setTitle('Import Activities');renderImportActivity();}
   else if(view==='campaigns'){setTitle('Campaigns');renderCampaigns();}
@@ -720,7 +720,7 @@ function dlCSV(name,headers,rows){
 }
 window._ncData=[];
 function dlNotContactedCSV(){
-  dlCSV('not-contacted-90-days',['Company','Customer Code','Stage','Owner','Last Contacted'],
+  dlCSV('not-contacted-90-days',['Site','Site Code','Stage','Owner','Last Contacted'],
     (window._ncData||[]).map(c=>[c.company_name,c.kf_code||'',c.pipeline_stage||'',c.owner||'',c.last_contacted_at?c.last_contacted_at.split('T')[0]:'Never']));
 }
 
@@ -896,12 +896,12 @@ async function renderCustomers(){
     <div class="toolbar" style="flex-wrap:wrap;gap:8px;flex-shrink:0">
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="search-input" type="search" placeholder="Search name, address, postcode, email, phone…" title="Searches every customer field and contacts. Each word must match somewhere." value="${x(S.custSearch)}" oninput="custSearch(this.value)"/>
+        <input class="search-input" type="search" placeholder="Search name, address, postcode, email, phone…" title="Searches every site field and contacts. Each word must match somewhere." value="${x(S.custSearch)}" oninput="custSearch(this.value)"/>
       </div>
       <div class="pills">
         ${['','active','prospect','dormant'].map(s=>`<button class="pill ${S.custStatus===s?'on':''}" onclick="custFilter('${s}')">${s?s.charAt(0).toUpperCase()+s.slice(1):'All'}</button>`).join('')}
-        <button class="pill ${S.custPipelineOnly?'on':''}" onclick="custTogglePipelineOnly()" title="Show only customers currently on the pipeline board">📊 In Pipeline</button>
-        <button class="pill ${S.custStarredOnly?'on':''}" onclick="custToggleStarredOnly()" title="Show only starred pipeline customers" style="${S.custStarredOnly?'background:#e0a800;border-color:#e0a800;color:#fff':'border-color:#e0a800;color:#b8860b'}">★ Starred</button>
+        <button class="pill ${S.custPipelineOnly?'on':''}" onclick="custTogglePipelineOnly()" title="Show only sites currently on the pipeline board">📊 In Pipeline</button>
+        <button class="pill ${S.custStarredOnly?'on':''}" onclick="custToggleStarredOnly()" title="Show only starred pipeline sites" style="${S.custStarredOnly?'background:#e0a800;border-color:#e0a800;color:#fff':'border-color:#e0a800;color:#b8860b'}">★ Starred</button>
       </div>
     </div>
     <div class="toolbar" style="margin-top:0;margin-bottom:14px;flex-shrink:0">
@@ -912,8 +912,8 @@ async function renderCustomers(){
         </div>
       </div>
       <div class="spacer"></div>
-      <span style="font-size:12px;color:var(--text3)">${(count||0).toLocaleString()} customers</span>
-      <button class="btn btn-sm ${S.custShowHidden?'btn-amber':''}" onclick="custToggleHidden()" title="${S.custShowHidden?'Hide excluded customers':'Show excluded customers'}">
+      <span style="font-size:12px;color:var(--text3)">${(count||0).toLocaleString()} sites</span>
+      <button class="btn btn-sm ${S.custShowHidden?'btn-amber':''}" onclick="custToggleHidden()" title="${S.custShowHidden?'Hide excluded sites':'Show excluded sites'}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${S.custShowHidden?'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>':'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'}</svg>
         ${S.custShowHidden?'Show All':'Excl. Hidden'}
       </button>
@@ -930,10 +930,10 @@ async function renderCustomers(){
     ${renderFilterChips()}
     <div class="table-wrap" style="max-height:calc(100vh - 240px)">
       <table><thead><tr>
-        ${th('company_name','Company')}
+        ${th('company_name','Site')}
         ${theadCols}
       </tr></thead>
-      <tbody>${!rows.length ? '<tr><td colspan="'+colCount+'" class="no-results">No customers found</td></tr>' : tbodyRows}</tbody></table>
+      <tbody>${!rows.length ? '<tr><td colspan="'+colCount+'" class="no-results">No sites found</td></tr>' : tbodyRows}</tbody></table>
       ${pages>1?`<div class="pagination">
         <button class="btn btn-sm" onclick="custPg(-1)" ${S.custPage===0?'disabled':''}>← Prev</button>
         <span style="font-size:12px;color:var(--text2)">Page ${S.custPage+1} of ${pages}</span>
@@ -941,7 +941,7 @@ async function renderCustomers(){
       </div>`:''}
     </div>
     <div style="font-size:11px;color:var(--text3);margin-top:8px;padding-left:2px">
-      💡 Tip: "Last Contacted" updates when you log activity on a customer. Red = no contact in 90+ days.
+      💡 Tip: "Last Contacted" updates when you log activity on a site. Red = no contact in 90+ days.
     </div>
   `);
   // Re-open column picker if it was open before re-render
@@ -956,7 +956,7 @@ async function renderCustomers(){
     }
   }
 }
-// Arguments for the server-side customer query, shared by the list and the CSV export
+// Arguments for the server-side site query, shared by the list and the CSV export
 function custQueryArgs(){
   return {
     p_sort: S.custSort||'company_name',
@@ -1396,7 +1396,7 @@ function stagesSettingsCard(p='sales'){
     </div>`).join('');
   const title=boardLabel(p)+' Stages';
   const note=p==='sales'
-    ?'The columns on the '+boardLabel('sales')+' board, left to right. Set a colour, rename, reorder, or give a stage a date field (e.g. "Quote date" on Quote shared with client) which then shows on cards and the customer page. "Off-Pipeline" is reserved for parked customers and isn\'t listed here.'
+    ?'The columns on the '+boardLabel('sales')+' board, left to right. Set a colour, rename, reorder, or give a stage a date field (e.g. "Quote date" on Quote shared with client) which then shows on cards and the site page. "Off-Pipeline" is reserved for parked sites and isn\'t listed here.'
     :'The columns on the '+boardLabel(p)+' board, left to right. Renaming a stage moves every card in it to the new name.';
   return `<div class="settings-card"><div class="settings-head">${title}</div><div class="settings-body">
     <div class="settings-note">${note}</div>
@@ -1462,7 +1462,7 @@ function teamSettingsCard(){
       <button class="btn btn-xs" style="color:var(--red)" onclick="deleteMember('${m.id}')" title="Remove member">✕</button>
     </div>`).join('');
   return `<div class="settings-card"><div class="settings-head">Team Members</div><div class="settings-body">
-    <div class="settings-note">People who can own pipeline customers and sign notes. Untick "active" to hide someone from dropdowns without losing their name on past notes. Choose who you are using the selector at the bottom-left of the sidebar so notes are signed correctly.</div>
+    <div class="settings-note">People who can own pipeline sites and sign notes. Untick "active" to hide someone from dropdowns without losing their name on past notes. Choose who you are using the selector at the bottom-left of the sidebar so notes are signed correctly.</div>
     <div style="margin-top:10px">${rows}</div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <input id="new-member" placeholder="New team member name" style="flex:1;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--text)" onkeydown="if(event.key==='Enter')addMember()"/>
@@ -1480,7 +1480,7 @@ async function renameMember(id,val){const name=(val||'').trim();if(!name)return;
 async function toggleMember(id,active){await sb.from('team_members').update({active}).eq('id',id);await loadPipelineConfig();renderCurrentUserSel();}
 async function deleteMember(id){const m=TEAM.find(x=>x.id===id);if(!m)return;if(!confirm(`Remove team member "${m.name}"?\nExisting notes keep their name.`))return;await sb.from('team_members').delete().eq('id',id);await loadPipelineConfig();renderCurrentUserSel();renderSettings();}
 
-// ── Owner + stage date on a customer ──
+// ── Owner + stage date on a site ──
 async function updateOwner(id,val){await sb.from('customers').update({owner:val||null}).eq('id',id);}
 async function updatePipelineDate(id,val){await sb.from('customers').update({pipeline_date:val||null}).eq('id',id);}
 
@@ -1564,7 +1564,7 @@ async function loadCampParticipation(customerIds){
 
 async function loadCustEvents(customerIds){
   if(!customerIds.length){S.custEvents={};return;}
-  // Get most recent event of each type per customer
+  // Get most recent event of each type per site
   const{data}=await sb.from('events')
     .select('customer_id,event_type,title,occurred_at')
     .in('customer_id',customerIds)
@@ -1718,7 +1718,7 @@ function custSort(col){
 }
 async function custCSV(){
   // Exports exactly what the list is showing (same search, filters and sort), all pages
-  const COLS=[['kf_code','Customer Code'],['company_name','Company'],['status','Status'],['store_type','Sector'],['source','Source'],
+  const COLS=[['kf_code','Site Code'],['company_name','Site'],['status','Status'],['store_type','Sector'],['source','Source'],
     ['pipeline_stage','Pipeline Stage'],['owner','Owner'],['pipeline_value','Pipeline Value'],['pipeline_date','Stage Date'],
     ['phone','Phone'],['mobile','Mobile'],['website','Website'],['address_1','Address 1'],['address_2','Address 2'],['address_3','Address 3'],
     ['address_4','Address 4'],['postcode','Postcode'],['country_name','Country'],['delivery_address_1','Site Address 1'],['delivery_postcode','Site Postcode'],
@@ -1730,7 +1730,7 @@ async function custCSV(){
     (data||[]).forEach(r=>ids.push(r.id));
     if(!data||data.length<1000)break;
   }
-  if(!ids.length){alert('No customers to export');return;}
+  if(!ids.length){alert('No sites to export');return;}
   const byId={};
   for(let i=0;i<ids.length;i+=200){
     const{data,error}=await sb.from('customers').select('id,'+COLS.map(c=>c[0]).join(',')+',contacts(first_name,last_name,email,phone,is_primary)').in('id',ids.slice(i,i+200));
@@ -1754,7 +1754,7 @@ async function renderCustomerDetail(id){
     sb.from('tasks').select('*').eq('customer_id',id).order('due_date',{ascending:true,nullsFirst:false}),
     PIPELINES_READY?sb.from('pipeline_cards').select('*').eq('customer_id',id):Promise.resolve({data:[]}),
   ]);
-  const c=cr.data;if(!c){setPage('<p style="padding:20px;color:var(--text3)">Customer not found.</p>');return;}
+  const c=cr.data;if(!c){setPage('<p style="padding:20px;color:var(--text3)">Site not found.</p>');return;}
   setTitle(c.company_name);
   document.getElementById('tb-sub').textContent=c.kf_code?'· '+c.kf_code:'';
   setActions('');
@@ -1764,14 +1764,14 @@ async function renderCustomerDetail(id){
   const pipeStage=c.pipeline_stage||'';
   setPage(`
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-      <button class="back-btn" style="margin-bottom:0" onclick="go('customers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Back to customers</button>
+      <button class="back-btn" style="margin-bottom:0" onclick="go('customers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Back to sites</button>
       <button class="btn btn-sm" onclick="showLogEvent('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Log Activity</button>
       <button class="btn btn-sm ${c.hidden?'btn-amber':''}" onclick="toggleHideCustomer('${id}',${c.hidden})" title="${c.hidden?'Restore to view':'Exclude from view'}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px">${c.hidden?'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>':'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'}</svg>
         ${c.hidden?'Restore':'Hide'}
       </button>
       <button class="btn btn-primary btn-sm" onclick="showAddEditCustomer('${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit</button>
-      ${isAdmin()?`<button class="btn btn-sm" style="color:var(--red);border-color:var(--red)" onclick="deleteCustomer('${id}')" title="Permanently delete this customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Delete</button>`:''}
+      ${isAdmin()?`<button class="btn btn-sm" style="color:var(--red);border-color:var(--red)" onclick="deleteCustomer('${id}')" title="Permanently delete this site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Delete</button>`:''}
     </div>
     <div id="ml-status"></div>
     <div style="display:grid;grid-template-columns:minmax(320px,600px) 1fr;gap:16px;align-items:start">
@@ -1880,10 +1880,10 @@ async function toggleHideCustomer(id,currentlyHidden){
   go('customer-detail',{id});
 }
 async function deleteCustomer(id){
-  if(!isAdmin()){alert('Only David can delete customers. Use Hide, or move the tile to On ice.');return;}
+  if(!isAdmin()){alert('Only David can delete sites. Use Hide, or move the tile to On ice.');return;}
   const{data:c}=await sb.from('customers').select('company_name').eq('id',id).single();
   if(!c)return;
-  let msg='Permanently delete "'+(c.company_name||'this customer')+'"?\n\nThis also removes their contacts, activity, notes and campaign links, and cannot be undone. To keep the record but take it out of lists, use Hide instead.';
+  let msg='Permanently delete "'+(c.company_name||'this site')+'"?\n\nThis also removes their contacts, activity, notes and campaign links, and cannot be undone. To keep the record but take it out of lists, use Hide instead.';
   if(!confirm(msg))return;
   const{error}=await sb.from('customers').delete().eq('id',id);
   if(error){alert('Delete failed: '+error.message);return;}
@@ -1997,19 +1997,19 @@ async function renderPipeline(){
         +'</div></div>'
         +'<div class="kcard-move" onclick="event.stopPropagation()">'+mv
         +'<button onclick="event.stopPropagation();showAddTask(\''+c.id+'\')">+ Follow-up</button></div></div>';
-    }).join(''):'<div class="kanban-empty">No customers</div>';
+    }).join(''):'<div class="kanban-empty">No sites</div>';
     const stageTotal=cards.reduce((a,c)=>a+Number(c.pipeline_value||0),0);
     return '<div class="kanban-col" data-stage="'+x(stage)+'" ondragover="kDragOver(event)" ondragleave="kDragLeave(event)" ondrop="kDrop(event,this.dataset.stage)">'
-      +'<div class="kanban-head"><span class="kanban-label" style="color:'+col+'">'+x(stage)+'</span><span class="kanban-count" title="Customers · total value">'+cards.length+(stageTotal?' · £'+N0(stageTotal):'')+'</span></div>'
+      +'<div class="kanban-head"><span class="kanban-label" style="color:'+col+'">'+x(stage)+'</span><span class="kanban-count" title="Sites · total value">'+cards.length+(stageTotal?' · £'+N0(stageTotal):'')+'</span></div>'
       +'<div class="kanban-cards">'+cardHtml+'</div></div>';
   }).join('');
   mc.innerHTML='<div style="padding:20px;display:flex;flex-direction:column;height:100%;overflow:hidden">'+boardTabs()
     +'<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;flex-shrink:0">'
-    +'<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Add Customer to Pipeline</div>'
+    +'<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Add Site to Pipeline</div>'
     +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
     +'<div style="position:relative;flex:1;min-width:240px;max-width:360px">'
     +'<svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3);pointer-events:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
-    +'<input id="pipe-search" class="search-input" style="width:100%;padding-left:32px" type="text" placeholder="Type customer name to search…" oninput="pipeSearch(this.value)" autocomplete="off"/>'
+    +'<input id="pipe-search" class="search-input" style="width:100%;padding-left:32px" type="text" placeholder="Type site name to search…" oninput="pipeSearch(this.value)" autocomplete="off"/>'
     +'<div id="pipe-results" style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);max-height:220px;overflow-y:auto;display:none;z-index:100;box-shadow:var(--sh-lg)"></div>'
     +'</div>'
     +'<select id="pipe-stage-sel" class="f-input" style="width:180px;padding:7px 12px">'+stageOpts+'</select>'
@@ -2053,7 +2053,7 @@ function pipeSelect(id,name){
   document.getElementById('pipe-results').style.display='none';
 }
 
-// Returns pipeline customers with the same company name already owned by (potentially) someone else.
+// Returns pipeline sites with the same company name already owned by (potentially) someone else.
 async function findPipelineDupes(name,selfId,intendedOwner){
   const term=(name||'').trim(); if(!term) return [];
   const {data}=await sb.from('customers')
@@ -2067,7 +2067,7 @@ async function findPipelineDupes(name,selfId,intendedOwner){
 }
 function dupConfirm(dups){
   const lines=dups.map(d=>'  • '+(d.company_name||'')+' — '+(d.owner||'?')+' ('+(d.pipeline_stage||'')+')').join('\n');
-  return confirm('⚠️  Possible duplicate\n\nThis customer already appears in the pipeline under another owner:\n\n'+lines+'\n\nAdding it may mean two people end up working the same account.\n\nAdd anyway?');
+  return confirm('⚠️  Possible duplicate\n\nThis site already appears in the pipeline under another owner:\n\n'+lines+'\n\nAdding it may mean two people end up working the same account.\n\nAdd anyway?');
 }
 
 async function pipeAddSelected(){
@@ -2075,7 +2075,7 @@ async function pipeAddSelected(){
   const stage=document.getElementById('pipe-stage-sel').value;
   const owner=document.getElementById('pipe-owner-sel')?.value||null;
   const msg=document.getElementById('pipe-msg');
-  if(!id){msg.textContent='Please select a customer first';msg.style.color='var(--red)';setTimeout(()=>{msg.textContent='';msg.style.color='var(--green)';},2000);return;}
+  if(!id){msg.textContent='Please select a site first';msg.style.color='var(--red)';setTimeout(()=>{msg.textContent='';msg.style.color='var(--green)';},2000);return;}
   if(_board!=='sales'&&PIPELINES_READY){
     const{error}=await sb.from('pipeline_cards').upsert({customer_id:id,pipeline:_board,stage,owner},{onConflict:'customer_id,pipeline'});
     if(error){alert(error.message);return;}
@@ -2245,7 +2245,7 @@ async function moveCardTo(id,stage){
 async function removeCard(id,event){
   if(event)event.stopPropagation();
   const c=_cardById[id];
-  if(!confirm('Take "'+(c&&c.customers?c.customers.company_name:'this customer')+'" off the '+boardLabel(_board)+' board?\n\nThe customer record itself is kept.'))return;
+  if(!confirm('Take "'+(c&&c.customers?c.customers.company_name:'this site')+'" off the '+boardLabel(_board)+' board?\n\nThe site record itself is kept.'))return;
   const{error}=await sb.from('pipeline_cards').delete().eq('id',id);
   if(error){alert(error.message);return;}
   renderBoard(_board);
@@ -2307,10 +2307,10 @@ async function renderBoard(p){
   const stageOpts=stages.map(st=>'<option value="'+x(st)+'">'+x(st)+'</option>').join('');
   mc.innerHTML='<div style="padding:20px;display:flex;flex-direction:column;height:100%;overflow:hidden">'+boardTabs()
     +'<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;flex-shrink:0">'
-    +'<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Add Customer to '+x(boardLabel(p))+'</div>'
+    +'<div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Add Site to '+x(boardLabel(p))+'</div>'
     +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
     +'<div style="position:relative;flex:1;min-width:240px;max-width:360px">'
-    +'<input id="pipe-search" class="search-input" style="width:100%;padding-left:12px" type="text" placeholder="Type customer name to search…" oninput="pipeSearch(this.value)" autocomplete="off"/>'
+    +'<input id="pipe-search" class="search-input" style="width:100%;padding-left:12px" type="text" placeholder="Type site name to search…" oninput="pipeSearch(this.value)" autocomplete="off"/>'
     +'<div id="pipe-results" style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);max-height:220px;overflow-y:auto;display:none;z-index:100;box-shadow:var(--sh-lg)"></div>'
     +'</div>'
     +'<select id="pipe-stage-sel" class="f-input" style="width:200px;padding:7px 12px">'+stageOpts+'</select>'
@@ -2327,7 +2327,7 @@ async function renderBoard(p){
 }
 
 // ═══ STARRED PIPELINE CUSTOMERS ═══
-let _starData=[];      // all pipeline customers loaded for this page
+let _starData=[];      // all pipeline sites loaded for this page
 let _starSearch='';
 let _starOnly=false;   // page view filter: show only starred
 
@@ -2339,7 +2339,7 @@ function pipelineStageOrder(){
 
 async function renderStarred(){
   const mc=document.getElementById('main-content');
-  mc.innerHTML='<div class="loading-page"><span class="spinner"></span> Loading pipeline customers…</div>';
+  mc.innerHTML='<div class="loading-page"><span class="spinner"></span> Loading pipeline sites…</div>';
   const{data,error}=await sb.from('customers')
     .select('id,company_name,pipeline_stage,pipeline_starred,owner,all_time_spend,store_type,last_order_date,country_name')
     .not('pipeline_stage','is',null).neq('pipeline_stage','Off-Pipeline')
@@ -2349,10 +2349,10 @@ async function renderStarred(){
   setPage(
     '<div style="padding:20px;display:flex;flex-direction:column;height:100%;overflow:hidden">'
     +'<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;flex-shrink:0">'
-      +'<div style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:12px">Star the pipeline customers you want to focus on. Starred customers are shared with the whole team, and can be filtered on the <strong>Customers</strong> tab with the ★ Starred toggle.</div>'
+      +'<div style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:12px">Star the pipeline sites you want to focus on. Starred sites are shared with the whole team, and can be filtered on the <strong>Sites</strong> tab with the ★ Starred toggle.</div>'
       +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
         +'<div class="search-wrap" style="max-width:340px;flex:1;min-width:220px"><svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
-        +'<input class="search-input" type="search" id="star-search" placeholder="Search pipeline customers…" value="'+x(_starSearch)+'" oninput="starSearch(this.value)"/></div>'
+        +'<input class="search-input" type="search" id="star-search" placeholder="Search pipeline sites…" value="'+x(_starSearch)+'" oninput="starSearch(this.value)"/></div>'
         +'<div class="pills">'
           +'<button class="pill '+(!_starOnly?'on':'')+'" onclick="starSetView(false)">All pipeline</button>'
           +'<button class="pill '+(_starOnly?'on':'')+'" onclick="starSetView(true)" style="'+(_starOnly?'background:#e0a800;border-color:#e0a800;color:#fff':'border-color:#e0a800;color:#b8860b')+'">★ Starred only</button>'
@@ -2376,7 +2376,7 @@ function renderStarList(){
   const starredTotal=_starData.filter(c=>c.pipeline_starred).length;
   const cnt=document.getElementById('star-count');
   if(cnt)cnt.textContent=rows.length+' shown · '+starredTotal+' starred · '+_starData.length+' in pipeline';
-  if(!rows.length){box.innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-size:13px">'+(_starOnly?'No starred customers yet — tap a star to add one.':'No matching pipeline customers.')+'</div>';return;}
+  if(!rows.length){box.innerHTML='<div style="padding:40px;text-align:center;color:var(--text3);font-size:13px">'+(_starOnly?'No starred sites yet — tap a star to add one.':'No matching pipeline sites.')+'</div>';return;}
   const order=pipelineStageOrder();
   const rank=n=>{const i=order.indexOf(n);return i<0?999:i;};
   rows.sort((a,b)=>rank(a.pipeline_stage)-rank(b.pipeline_stage)||(a.company_name||'').localeCompare(b.company_name||''));
@@ -2425,9 +2425,9 @@ async function refreshStarBadge(){
 // ═══ IMPORT CENTRE ═══
 let _csv={headers:[],rows:[],mapping:{}};
 const IMPORT_FIELDS=[
-  // Core customer fields
+  // Core site fields
   {key:'company_name',label:'Company Name',required:true},
-  {key:'kf_code',label:'Customer Code (e.g. ES-0001)'},
+  {key:'kf_code',label:'Site Code (e.g. ES-0001)'},
   {key:'status',label:'Status (active/prospect/dormant)'},
   {key:'store_type',label:'Sector'},
   {key:'source',label:'Source'},
@@ -2477,7 +2477,7 @@ function renderImport(){
   setPage(`
     <div style="max-width:800px">
       <div id="import-step-upload" class="import-step active">
-        <div style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.55">Bring in customers from a spreadsheet saved as CSV. Each row needs a company name. If a row's Customer Code (or company name) is already in the CRM, that customer is updated instead of added twice.</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.55">Bring in sites from a spreadsheet saved as CSV. Each row needs a company name. If a row's Site Code (or company name) is already in the CRM, that site is updated instead of added twice.</div>
         <div class="import-zone" id="drop-zone" onclick="document.getElementById('csv-file').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <p>Drop a CSV file here or click to browse</p>
@@ -2504,7 +2504,7 @@ function renderImport(){
         </div>
         <div style="display:flex;gap:8px">
           <button class="btn" onclick="importReset()">Cancel</button>
-          <button class="btn btn-primary" onclick="startImport()">Import Customers <span id="import-row-count"></span></button>
+          <button class="btn btn-primary" onclick="startImport()">Import Sites <span id="import-row-count"></span></button>
         </div>
       </div>
 
@@ -2516,7 +2516,7 @@ function renderImport(){
           <div id="import-results"></div>
           <div id="import-done-btns" style="margin-top:16px;display:none;gap:8px;justify-content:center;display:none">
             <button class="btn" onclick="importReset()">Import another file</button>
-            <button class="btn btn-primary" onclick="go('customers')">View Customers</button>
+            <button class="btn btn-primary" onclick="go('customers')">View Sites</button>
           </div>
         </div>
       </div>
@@ -2563,7 +2563,7 @@ function handleCsvFile(file){
         const hl=h.toLowerCase().trim();
         const hr=hl.replace(/[^a-z0-9]/g,'');
         // Common column names
-        if(hl==='code'||hl==='customer code'||hl==='account code') _csv.mapping[h]='kf_code';
+        if(hl==='code'||hl==='customer code'||hl==='site code'||hl==='account code') _csv.mapping[h]='kf_code';
         else if(hl==='sector') _csv.mapping[h]='store_type';
         else if(hl==='owner') _csv.mapping[h]='owner';
         else if(hl==='pipeline stage'||hl==='stage') _csv.mapping[h]='pipeline_stage';
@@ -2716,7 +2716,7 @@ async function startImport(){
       const coName=(row[coNameCol]||'').trim();if(!coName){errors++;errLog.push(`Row ${i+2}: blank company name`);continue;}
       const kfCol=Object.keys(mapping).find(h=>mapping[h]==='kf_code');
       const kfCode=kfCol?row[kfCol]?.trim()||null:null;
-      // Build customer payload
+      // Build site payload
       const payload={company_name:coName};
       // Date parser: handles DD/MM/YYYY and YYYY-MM-DD
       const parseImportDate=v=>{
@@ -2830,15 +2830,15 @@ function importReset(){
   loadImportHistory();
 }
 
-// ═══ IMPORT ACTIVITIES (create activity column + tick matched customers) ═══
+// ═══ IMPORT ACTIVITIES (create activity column + tick matched sites) ═══
 let _actImport=null;
 
 function renderImportActivity(){
   setPage(`
     <div style="max-width:760px">
       <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.55">
-        Upload a CSV or Excel file to create a new <strong>activity column</strong> and tick the customers it applies to.
-        The file just needs a <strong>customer code</strong> column and an <strong>activity name</strong> column (e.g. <span style="font-family:var(--mono)">Code</span> + <span style="font-family:var(--mono)">Mailout</span>) — all other columns are ignored.
+        Upload a CSV or Excel file to create a new <strong>activity column</strong> and tick the sites it applies to.
+        The file just needs a <strong>site code</strong> column and an <strong>activity name</strong> column (e.g. <span style="font-family:var(--mono)">Code</span> + <span style="font-family:var(--mono)">Mailout</span>) — all other columns are ignored.
       </div>
       <div class="import-zone" id="act-drop-zone" onclick="document.getElementById('act-file').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleActDrop(event)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -2907,7 +2907,7 @@ function showActUnmatched(id){
   const codes=(b.unmatched_codes||[]);
   const total=b.unmatched_count||codes.length;
   openModal('Codes not found — '+((b.activity_names||[]).join(', ')||'import'),
-    `<div style="font-size:13px;color:var(--text2);margin-bottom:10px">${total} code${total===1?'':'s'} in <strong>${x(b.filename||'the file')}</strong> did not match a customer${codes.length<total?` (first ${codes.length} shown)`:''}.</div>
+    `<div style="font-size:13px;color:var(--text2);margin-bottom:10px">${total} code${total===1?'':'s'} in <strong>${x(b.filename||'the file')}</strong> did not match a site${codes.length<total?` (first ${codes.length} shown)`:''}.</div>
      <div style="background:var(--amber-bg);border-radius:var(--r);padding:10px 12px;font-size:11px;font-family:var(--mono);color:var(--amber);max-height:280px;overflow-y:auto">${codes.map(c=>x(c)).join(', ')||'—'}</div>`,
     `<button class="btn" onclick="closeModal()">Close</button>`);
 }
@@ -2955,7 +2955,7 @@ function handleActFile(file){
 function prepActImport(parsed,filename){
   const headers=parsed.headers;
   const find=re=>headers.find(h=>re.test((h||'').toLowerCase().trim()));
-  const codeCol=find(/^code$|customer\s*code|kf\s*code|account\s*code/)||headers[0];
+  const codeCol=find(/^code$|customer\s*code|site\s*code|kf\s*code|account\s*code/)||headers[0];
   const actCol=find(/mailout|activity|mailing|campaign|event/)||headers[1];
   const names=[...new Set(parsed.rows.map(r=>(r[actCol]||'').trim()).filter(Boolean))];
   const codes=parsed.rows.map(r=>(r[codeCol]||'').trim()).filter(Boolean);
@@ -2966,7 +2966,7 @@ function prepActImport(parsed,filename){
       <div style="font-size:14px;font-weight:700;margin-bottom:10px">Ready to import</div>
       <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:14px">
         File: <strong>${x(filename)}</strong><br>
-        Customer code column: <strong>${x(codeCol||'—')}</strong><br>
+        Site code column: <strong>${x(codeCol||'—')}</strong><br>
         Activity column: <strong>${x(actCol||'—')}</strong><br>
         Codes in file: <strong>${codes.length}</strong>${names.length>1?` · <span style="color:var(--amber)">${names.length} different activity names — each becomes its own column</span>`:''}
       </div>
@@ -3036,7 +3036,7 @@ async function runActImport(){
       for(let i=0;i<matched.length;i+=200){
         const chunk=matched.slice(i,i+200).map(id=>({campaign_id:cam.id,customer_id:id,activated_at:nowIso}));
         const{error}=await sb.from('campaign_customers').upsert(chunk,{onConflict:'campaign_id,customer_id'});
-        if(error)throw new Error('linking customers: '+error.message);
+        if(error)throw new Error('linking sites: '+error.message);
       }
       totalLinked+=matched.length;
       const key='camp:'+cam.id;
@@ -3058,13 +3058,13 @@ async function runActImport(){
 
   runEl.innerHTML=`
     <div class="import-results" style="margin-top:4px">
-      <div class="result-card"><div class="result-n" style="color:var(--green)">${totalLinked}</div><div class="result-l">Customers ticked</div></div>
+      <div class="result-card"><div class="result-n" style="color:var(--green)">${totalLinked}</div><div class="result-l">Sites ticked</div></div>
       <div class="result-card"><div class="result-n" style="color:${totalUnmatched.length?'var(--amber)':'var(--text3)'}">${totalUnmatched.length}</div><div class="result-l">Codes not found</div></div>
       <div class="result-card"><div class="result-n" style="color:var(--blue)">${createdCols.length}</div><div class="result-l">Column${createdCols.length===1?'':'s'}</div></div>
     </div>
-    <div style="font-size:12px;color:var(--text2);margin-top:10px">Added: <strong>${createdCols.map(n=>x(n)).join(', ')}</strong> — now visible in Customers and toggleable in the columns dropdown.</div>
-    ${totalUnmatched.length?`<div style="margin-top:10px;background:var(--amber-bg);border-radius:var(--r);padding:8px 12px;font-size:11px;font-family:var(--mono);color:var(--amber);max-height:120px;overflow-y:auto">Codes not matched to a customer: ${totalUnmatched.slice(0,60).map(u=>x(u)).join(', ')}${totalUnmatched.length>60?' …':''}</div>`:''}
-    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn btn-primary" onclick="go('customers')">View Customers</button><button class="btn" onclick="renderImportActivity()">Import another</button></div>`;
+    <div style="font-size:12px;color:var(--text2);margin-top:10px">Added: <strong>${createdCols.map(n=>x(n)).join(', ')}</strong> — now visible in Sites and toggleable in the columns dropdown.</div>
+    ${totalUnmatched.length?`<div style="margin-top:10px;background:var(--amber-bg);border-radius:var(--r);padding:8px 12px;font-size:11px;font-family:var(--mono);color:var(--amber);max-height:120px;overflow-y:auto">Codes not matched to a site: ${totalUnmatched.slice(0,60).map(u=>x(u)).join(', ')}${totalUnmatched.length>60?' …':''}</div>`:''}
+    <div style="margin-top:14px;display:flex;gap:8px"><button class="btn btn-primary" onclick="go('customers')">View Sites</button><button class="btn" onclick="renderImportActivity()">Import another</button></div>`;
   _actImport=null;
   loadActImportHistory();
 }
@@ -3077,9 +3077,9 @@ function renderSettings(){
       ${PIPELINES_READY?EXTRA_BOARDS.map(p=>stagesSettingsCard(p)).join(''):''}
       ${teamSettingsCard()}
       <div class="settings-card">
-        <div class="settings-head">Hidden Customers</div>
+        <div class="settings-head">Hidden Sites</div>
         <div class="settings-body">
-          <div class="settings-note">Hidden customers are left out of the main customer list. Use the Hide button on any customer record to hide them, or restore them here.</div>
+          <div class="settings-note">Hidden sites are left out of the main site list. Use the Hide button on any site record to hide them, or restore them here.</div>
           <div id="hidden-cust-list" style="margin-top:12px">Loading…</div>
         </div>
       </div>
@@ -3100,8 +3100,8 @@ async function loadHiddenCustomers(){
   const el=document.getElementById('hidden-cust-list');
   if(!el)return;
   const{data}=await sb.from('customers').select('id,kf_code,company_name,status').eq('hidden',true).order('company_name').limit(200);
-  if(!data?.length){el.innerHTML='<div style="font-size:13px;color:var(--text3)">No hidden customers.</div>';return;}
-  el.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text2)">Customer</th><th style="padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text2)">Code</th><th style="padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text2)">Status</th><th style="padding:6px 10px;border-bottom:1px solid var(--border)"></th></tr></thead><tbody>'
+  if(!data?.length){el.innerHTML='<div style="font-size:13px;color:var(--text3)">No hidden sites.</div>';return;}
+  el.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text2)">Site</th><th style="padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text2)">Code</th><th style="padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text2)">Status</th><th style="padding:6px 10px;border-bottom:1px solid var(--border)"></th></tr></thead><tbody>'
     +data.map(c=>'<tr><td style="padding:6px 10px;border-bottom:1px solid var(--border)"><a href="#" onclick="go(\'customer-detail\',{id:\''+c.id+'\'}); return false" style="color:var(--blue)">'+x(c.company_name)+'</a></td><td style="padding:6px 10px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--text3)">'+x(c.kf_code||'')+'</td><td style="padding:6px 10px;border-bottom:1px solid var(--border)">'+sBadge(c.status)+'</td><td style="padding:6px 10px;border-bottom:1px solid var(--border)"><button class="btn btn-xs" onclick="restoreCustomer(\''+c.id+'\',this)">Restore</button></td></tr>').join('')
     +'</tbody></table>';
 }
@@ -3186,7 +3186,7 @@ async function showAddEditCustomer(id){
   }
   S._acEmailCt=ect;
   const nextCode=id?'':await nextCustomerCode();
-  openModal(c?'Edit Customer':'Add Customer',`
+  openModal(c?'Edit Site':'Add Site',`
     <div class="form-row">
       <div><label class="f-label">Company Name *</label><input class="f-input" id="ac-name" value="${x(c?.company_name||'')}"/></div>
       <div><label class="f-label">One Drive Number</label><input class="f-input" id="ac-od" value="${x(c?.onedrive_number||'')}" placeholder="e.g. OD243"/><input type="hidden" id="ac-kf" value="${x(c?c.kf_code||'':nextCode)}"/></div>
@@ -3248,7 +3248,7 @@ async function saveCustomer(id){
   const nl=id?null:S._newLead;
   const{data:saved,error}=id?await sb.from('customers').update(payload).eq('id',id):await sb.from('customers').insert(payload).select('id').single();
   if(error){err.textContent=error.message;return;}
-  // New customer with an email: store it as the primary contact (emails live in contacts)
+  // New site with an email: store it as the primary contact (emails live in contacts)
   let emailErr=null;
   if(!id&&email&&saved?.id){
     const r=await sb.from('contacts').insert({customer_id:saved.id,email,is_primary:true});
@@ -3261,7 +3261,7 @@ async function saveCustomer(id){
       if(email&&ect)r=await sb.from('contacts').update({email}).eq('id',ect.id);
       else if(email)r=await sb.from('contacts').insert({customer_id:id,email,is_primary:true});
       else if(ect)r=(ect.first_name||ect.last_name||ect.phone||ect.role)?await sb.from('contacts').update({email:null}).eq('id',ect.id):await sb.from('contacts').delete().eq('id',ect.id);
-      if(r.error){err.textContent='Customer saved, but the email was not: '+r.error.message;return;}
+      if(r.error){err.textContent='Site saved, but the email was not: '+r.error.message;return;}
     }
   }
   if(nl&&saved?.id){
@@ -3271,7 +3271,7 @@ async function saveCustomer(id){
   }
   closeModal();refreshCounts();
   if(id)go('customer-detail',{id});
-  else if(emailErr){go('customer-detail',{id:saved.id});console.error('Email not saved',emailErr);setTimeout(()=>openModal('Email not saved',`<div style="font-size:13px">The customer was created but the email could not be saved: ${x(emailErr.message)}. Add it under Contacts.</div>`,`<button class="btn btn-primary" onclick="closeModal()">OK</button>`),300);}
+  else if(emailErr){go('customer-detail',{id:saved.id});console.error('Email not saved',emailErr);setTimeout(()=>openModal('Email not saved',`<div style="font-size:13px">The site was created but the email could not be saved: ${x(emailErr.message)}. Add it under Contacts.</div>`,`<button class="btn btn-primary" onclick="closeModal()">OK</button>`),300);}
   else go('customers');
 }
 
@@ -3442,7 +3442,7 @@ async function saveContact(custId){
 }
 
 // ═══ FOLLOW-UPS ═══
-// Follow-ups live in the tasks table: a title, an optional customer, a due date,
+// Follow-ups live in the tasks table: a title, an optional site, a due date,
 // an owner (a team member's name, like pipeline owners) and a priority.
 let _taskFilter='open', _taskOwner='';
 const TASK_PRIORITIES=['low','normal','high','urgent'];
@@ -3477,7 +3477,7 @@ function tasksCard(custId,tasks){
   const done=tasks.filter(t=>t.status==='done').sort((a,b)=>String(b.completed_at||'').localeCompare(String(a.completed_at||''))).slice(0,3);
   return`<div class="detail-card">
     <div class="dcard-head"><span class="dcard-title">Follow-ups / Action Required (${open.length} open)</span><button class="btn btn-xs btn-primary" onclick="showAddTask('${custId}')">+ Add</button></div>
-    ${open.length?open.map(t=>taskRow(t,{showNotes:true})).join(''):'<div style="padding:12px 16px;font-size:12px;color:var(--text3)">No open follow-ups. Add one so this customer doesn\'t go quiet.</div>'}
+    ${open.length?open.map(t=>taskRow(t,{showNotes:true})).join(''):'<div style="padding:12px 16px;font-size:12px;color:var(--text3)">No open follow-ups. Add one so this site doesn\'t go quiet.</div>'}
     ${done.length?'<div class="task-section-head">Recently done</div>'+done.map(t=>taskRow(t)).join(''):''}
   </div>`;
 }
@@ -3548,9 +3548,9 @@ async function showAddTask(custId,taskId){
   const quick=[['Tomorrow',1],['In 3 days',3],['Next week',7],['In 2 weeks',14],['In a month',30]];
   openModal(t?'Edit Follow-up':'New Follow-up',`
     <div><label class="f-label">What needs doing? *</label><input class="f-input" id="tk-title" value="${x(t?.title||'')}" placeholder="e.g. Call to arrange the site survey"/></div>
-    <div style="margin-top:12px"><label class="f-label">Customer</label>
+    <div style="margin-top:12px"><label class="f-label">Site</label>
       ${custId?`<div style="font-size:14px;font-weight:600;padding:6px 0">${x(custName)}</div><input type="hidden" id="tk-cust-id" value="${x(custId)}"/>`
-      :`<input class="f-input" id="tk-cust-q" placeholder="Optional: type a customer name…" autocomplete="off" oninput="taskCustSearch(this.value)"/><div id="tk-cust-res" style="display:none;margin-top:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);max-height:180px;overflow-y:auto"></div><input type="hidden" id="tk-cust-id" value=""/>`}
+      :`<input class="f-input" id="tk-cust-q" placeholder="Optional: type a site name…" autocomplete="off" oninput="taskCustSearch(this.value)"/><div id="tk-cust-res" style="display:none;margin-top:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);max-height:180px;overflow-y:auto"></div><input type="hidden" id="tk-cust-id" value=""/>`}
     </div>
     <div class="form-row" style="margin-top:12px">
       <div><label class="f-label">Due date</label><input class="f-input" type="date" id="tk-due" value="${t?(t.due_date||''):isoDay(7)}"/>
@@ -3586,7 +3586,7 @@ async function saveTask(taskId){
   const err=document.getElementById('tk-err');
   if(!title){err.textContent='Please say what needs doing.';return;}
   const q=document.getElementById('tk-cust-q');
-  if(q&&q.value.trim()&&!document.getElementById('tk-cust-id').value){err.textContent='Pick the customer from the list, or clear the customer box.';return;}
+  if(q&&q.value.trim()&&!document.getElementById('tk-cust-id').value){err.textContent='Pick the site from the list, or clear the site box.';return;}
   const payload={
     title,
     description:document.getElementById('tk-desc').value.trim()||null,
@@ -3647,7 +3647,7 @@ async function renderRules(){
   setPage(`
     <div style="max-width:980px">
       <div style="margin-bottom:20px">
-        <p style="font-size:13px;color:var(--text3);margin:0 0 12px">High-level recap of the rules that govern this CRM — how data flows, how customers are classified, how syncs run. Use this page to keep track of what's live, what's planned, and what's been retired.</p>
+        <p style="font-size:13px;color:var(--text3);margin:0 0 12px">High-level recap of the rules that govern this CRM — how data flows, how sites are classified, how syncs run. Use this page to keep track of what's live, what's planned, and what's been retired.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <span class="badge" style="background:var(--green-s,#d4f4dd);color:var(--green,#0a7c2f)">${active} active</span>
           <span class="badge" style="background:var(--amber-s,#fff2d4);color:var(--amber,#b57100)">${planned} planned</span>
@@ -3705,7 +3705,7 @@ async function showAddEditRule(ruleId){
       <div class="modal-body">
         <div style="margin-bottom:14px">
           <label class="f-label">Category *</label>
-          <input class="f-input" id="rule-category" list="rule-cat-list" value="${x(r.category)}" placeholder="e.g. Customer Data, Campaigns, Sync Processes" autofocus/>
+          <input class="f-input" id="rule-category" list="rule-cat-list" value="${x(r.category)}" placeholder="e.g. Site Data, Campaigns, Sync Processes" autofocus/>
           <datalist id="rule-cat-list">${existingCats.map(c=>`<option value="${x(c)}"></option>`).join('')}</datalist>
         </div>
         <div style="margin-bottom:14px">
@@ -3778,7 +3778,7 @@ function renderCampaigns(){
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
         <div>
           <h2 style="font-size:18px;font-weight:700;margin:0">Campaigns</h2>
-          <p style="font-size:13px;color:var(--text3);margin:4px 0 0">Create mailouts, vouchers and activity campaigns. Upload a customer list to activate participation.</p>
+          <p style="font-size:13px;color:var(--text3);margin:4px 0 0">Create mailouts, vouchers and activity campaigns. Upload a site list to activate participation.</p>
         </div>
         <div style="display:flex;gap:8px;flex-shrink:0">
           <button class="btn btn-primary" onclick="showCreateCampaign()">+ New Campaign</button>
@@ -3861,7 +3861,7 @@ function showCampUpload(campId,campName){
     <div class="modal" style="max-width:600px">
       <div class="modal-head"><span class="modal-title">Upload Participants — ${x(campName)}</span><button class="modal-close" onclick="closeModal()">✕</button></div>
       <div class="modal-body">
-        <div style="background:#dcfce7;border:1px solid #86efac;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#166534"><strong>✓ Activity already selected</strong> — you clicked Upload on <em>${x(campName)}</em>. Your CSV just needs the customer codes of the customers who were part of it. The Activity Notes column is optional.</div><div style="background:var(--surface2);border-radius:8px;padding:14px 16px;margin-bottom:16px;border:1px solid var(--border)">
+        <div style="background:#dcfce7;border:1px solid #86efac;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#166534"><strong>✓ Activity already selected</strong> — you clicked Upload on <em>${x(campName)}</em>. Your CSV just needs the site codes of the sites who were part of it. The Activity Notes column is optional.</div><div style="background:var(--surface2);border-radius:8px;padding:14px 16px;margin-bottom:16px;border:1px solid var(--border)">
           <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">How to prepare your CSV</div>
           <div style="display:flex;align-items:stretch;gap:0;margin-bottom:14px">
             <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px 0 0 6px;padding:10px 8px;text-align:center">
@@ -3876,7 +3876,7 @@ function showCampUpload(campId,campName){
             <div style="display:flex;align-items:center;color:var(--text3);font-size:14px;padding:0 3px">›</div>
             <div style="flex:1;background:var(--surface);border:1px solid var(--border);padding:10px 8px;text-align:center">
               <div style="font-size:18px;margin-bottom:3px">3️⃣</div>
-              <div style="font-size:10px;font-weight:600;color:var(--text)">Fill in<br>customer codes</div>
+              <div style="font-size:10px;font-weight:600;color:var(--text)">Fill in<br>site codes</div>
             </div>
             <div style="display:flex;align-items:center;color:var(--text3);font-size:14px;padding:0 3px">›</div>
             <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:0 6px 6px 0;padding:10px 8px;text-align:center">
@@ -3889,24 +3889,24 @@ function showCampUpload(campId,campName){
             <div style="background:var(--accent);color:#fff;padding:6px 10px;font-weight:700">Column Name</div>
             <div style="background:var(--accent);color:#fff;padding:6px 10px;font-weight:700">Required?</div>
             <div style="background:var(--accent);color:#fff;padding:6px 10px;font-weight:700">What to enter</div>
-            <div style="padding:6px 10px;border-top:1px solid var(--border);font-family:var(--mono);font-weight:700">Customer Code</div>
+            <div style="padding:6px 10px;border-top:1px solid var(--border);font-family:var(--mono);font-weight:700">Site Code</div>
             <div style="padding:6px 10px;border-top:1px solid var(--border);color:var(--red);font-weight:600">✓ Yes</div>
-            <div style="padding:6px 10px;border-top:1px solid var(--border);color:var(--text2)">The customer's code from the Customer Code column (e.g. ES-0001)</div>
+            <div style="padding:6px 10px;border-top:1px solid var(--border);color:var(--text2)">The site's code from the Site Code column (e.g. ES-0001)</div>
             <div style="padding:6px 10px;border-top:1px solid var(--border);font-family:var(--mono);font-weight:700;background:var(--surface2)">Activity Notes</div>
             <div style="padding:6px 10px;border-top:1px solid var(--border);color:var(--text3);background:var(--surface2)">Optional</div>
-            <div style="padding:6px 10px;border-top:1px solid var(--border);color:var(--text2);background:var(--surface2)">Optional note about this customer's participation e.g. "Sent info pack", "Email only" — leave blank if not needed</div>
+            <div style="padding:6px 10px;border-top:1px solid var(--border);color:var(--text2);background:var(--surface2)">Optional note about this site's participation e.g. "Sent info pack", "Email only" — leave blank if not needed</div>
           </div>
           <div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px">Example — ${x(campName)}</div>
           <div style="background:#1a1a2e;border-radius:6px;padding:10px 14px;font-family:var(--mono);font-size:11px;line-height:2;margin-bottom:10px">
             <span style="color:#555">── row 1 (headers) ──</span><br>
-            <span style="color:#7dcfff">Customer Code</span><span style="color:#555">,</span><span style="color:#7dcfff">Activity Notes</span><br>
-            <span style="color:#555">── rows 2 onwards (one customer per row) ──</span><br>
+            <span style="color:#7dcfff">Site Code</span><span style="color:#555">,</span><span style="color:#7dcfff">Activity Notes</span><br>
+            <span style="color:#555">── rows 2 onwards (one site per row) ──</span><br>
             <span style="color:#a6e3a1">ES-0001</span><span style="color:#555">,</span><span style="color:#f9e2af">Sent info pack</span><br>
             <span style="color:#a6e3a1">ES-0002</span><span style="color:#555">,</span><span style="color:#f9e2af">Email only</span><br>
             <span style="color:#a6e3a1">ES-0003</span><span style="color:#555">,</span>
           </div>
           <div style="font-size:11px;color:var(--text3);line-height:1.7">
-            💡 Headers are required · customer codes are case-sensitive · If a customer is already linked their notes will be updated · Unmatched codes are reported but won't stop the upload
+            💡 Headers are required · site codes are case-sensitive · If a site is already linked their notes will be updated · Unmatched codes are reported but won't stop the upload
           </div>
         </div>
         <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px">Select your CSV file</div>
@@ -3932,7 +3932,7 @@ function previewCampCSV(){
     const codeIdx=headers.findIndex(h=>h.includes('code')||h==='kf code'||h==='kfcode');
     const notesIdx=headers.findIndex(h=>h.includes('activity')||h.includes('notes')||h.includes('note'));
     if(codeIdx===-1){
-      document.getElementById('camp-preview').innerHTML='<span style="color:var(--red)">No Customer Code column found</span>';
+      document.getElementById('camp-preview').innerHTML='<span style="color:var(--red)">No Site Code column found</span>';
       return;
     }
     _campRows=[];
@@ -3942,7 +3942,7 @@ function previewCampCSV(){
       if(code)_campRows.push({code,notes:notesIdx>=0?(cols[notesIdx]||''):''});
     }
     document.getElementById('camp-preview').innerHTML=
-      `<div style="color:var(--green);font-weight:600">✓ ${_campRows.length} customer${_campRows.length!==1?'s':''} found in file</div>
+      `<div style="color:var(--green);font-weight:600">✓ ${_campRows.length} site${_campRows.length!==1?'s':''} found in file</div>
        <div style="margin-top:6px;font-size:11px;color:var(--text3)">First few: ${_campRows.slice(0,5).map(r=>r.code).join(', ')}${_campRows.length>5?'…':''}</div>`;
     document.getElementById('camp-upload-btn').disabled=!_campRows.length;
   };
@@ -3956,7 +3956,7 @@ async function uploadCampParticipants(campId){
   if(!_campRows.length){err.textContent='Please select a CSV file first and wait for the preview to appear';btn.disabled=false;btn.textContent='Upload';return;}
 
   const codes=_campRows.map(r=>r.code);
-  btn.textContent='Looking up customers…';
+  btn.textContent='Looking up sites…';
 
   // Batch lookup in chunks of 100 to avoid URL length limits
   const CHUNK=100;
@@ -3973,7 +3973,7 @@ async function uploadCampParticipants(campId){
   const unmatched=_campRows.filter(r=>!codeMap[r.code]);
 
   if(!matched.length){
-    err.textContent='No customers matched. Check customer codes are correct. (0 of '+codes.length+' codes found in database)';
+    err.textContent='No sites matched. Check site codes are correct. (0 of '+codes.length+' codes found in database)';
     btn.disabled=false;btn.textContent='Upload';return;
   }
 
@@ -3988,7 +3988,7 @@ async function uploadCampParticipants(campId){
     btn.textContent='Saving… '+Math.min(i+CHUNK,rows.length)+'/'+rows.length;
     const{error:ue}=await sb.from('campaign_customers').upsert(rows.slice(i,i+CHUNK),{onConflict:'campaign_id,customer_id'});
     if(ue){err.textContent='Save error: '+ue.message;btn.disabled=false;btn.textContent='Upload';return;}
-    // Update last_contacted_at for matched customers
+    // Update last_contacted_at for matched sites
     const custIds=rows.slice(i,i+CHUNK).map(r=>r.customer_id).filter(Boolean);
     if(custIds.length)await sb.from('customers').update({last_contacted_at:uploadedAt}).in('id',custIds);
   }
@@ -4020,9 +4020,9 @@ async function uploadCampParticipants(campId){
         </div>
         ${unmatched.length?`
         <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 14px">
-          <div style="font-size:12px;font-weight:600;color:var(--red);margin-bottom:6px">Unmatched Customer Codes — not uploaded:</div>
+          <div style="font-size:12px;font-weight:600;color:var(--red);margin-bottom:6px">Unmatched Site Codes — not uploaded:</div>
           <div style="font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.8">${unmatched.map(r=>'<span style="background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:1px 6px;margin:2px;display:inline-block">'+x(r.code)+'</span>').join('')}</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:8px">Check these codes exist in the customer list — they may be misspelled or not yet imported.</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px">Check these codes exist in the site list — they may be misspelled or not yet imported.</div>
         </div>`:''}
       </div>
       <div class="modal-foot">
@@ -4043,13 +4043,13 @@ function showCampFailures(campId){
         ${!failures.length?
           '<div style="text-align:center;padding:30px;color:var(--text3)"><div style="font-size:32px;margin-bottom:8px">✓</div><div style="font-size:14px;font-weight:600">No failures</div><div style="font-size:12px;margin-top:4px">All codes in the last upload matched successfully</div></div>'
           :`<div style="margin-bottom:12px;font-size:13px;color:var(--text2)">
-            <strong>${failures.length} customer code${failures.length!==1?'s':''}</strong> from the last upload (${uploadDate}) could not be matched to customers in the CRM.
+            <strong>${failures.length} site code${failures.length!==1?'s':''}</strong> from the last upload (${uploadDate}) could not be matched to sites in the CRM.
           </div>
           <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;margin-bottom:12px">
             ${failures.map(code=>`<span style="font-family:var(--mono);font-size:12px;background:var(--surface);border:1px solid var(--red);color:var(--red);border-radius:4px;padding:2px 8px;margin:3px;display:inline-block">${x(code)}</span>`).join('')}
           </div>
           <div style="font-size:12px;color:var(--text3);line-height:1.7">
-            💡 These codes were not found in the customer list. Check for typos, or the customer may need to be imported first via <strong>Import Customers</strong>.
+            💡 These codes were not found in the site list. Check for typos, or the site may need to be imported first via <strong>Import Sites</strong>.
           </div>`}
       </div>
       <div class="modal-foot">
@@ -4074,7 +4074,7 @@ async function showCampStats(campId){
         ${!rows.length?'<div style="padding:24px;text-align:center;color:var(--text3)">No participants yet. Upload a CSV to get started.</div>':
         `<table style="width:100%;border-collapse:collapse">
           <thead><tr>
-            <th style="padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);background:var(--surface2)">Customer Code</th>
+            <th style="padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);background:var(--surface2)">Site Code</th>
             <th style="padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);background:var(--surface2)">Company</th>
             <th style="padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);background:var(--surface2)">Activity</th>
             <th style="padding:8px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:11px;color:var(--text2);background:var(--surface2)">Activated</th>
