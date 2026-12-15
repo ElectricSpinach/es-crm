@@ -171,6 +171,26 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
 /* CONTACTS */
 .contact-item{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)}
 .contact-item:last-child{border-bottom:none}
+.ct-list{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ct-row{display:grid;grid-template-columns:30px minmax(160px,1.1fr) minmax(220px,1.3fr) minmax(200px,1.6fr) auto;gap:14px;align-items:start;padding:11px 16px;border-bottom:1px solid var(--border)}
+.ct-row:last-child{border-bottom:none}
+.ct-row:hover{background:var(--bg)}
+.ct-line{display:flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.7;min-width:0}
+.ct-line a{color:var(--text);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-line a:hover{color:var(--accent);text-decoration:underline}
+.ct-none{color:var(--text3);font-size:12px}
+.ct-copy{border:1px solid var(--border);background:var(--surface);border-radius:4px;font-size:11px;line-height:1;padding:2px 5px;cursor:pointer;color:var(--text3);flex-shrink:0}
+.ct-copy:hover{color:var(--accent);border-color:var(--accent)}
+.ct-sites{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ct-site{font-size:12.5px;color:var(--blue);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-site:hover{text-decoration:underline}
+.ct-edit-site{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;margin-top:6px;font-size:13px}
+.ce-move-res{background:var(--surface);border:1px solid var(--border);border-radius:6px;margin-top:4px;max-height:200px;overflow:auto}
+.ce-move-res:empty{display:none}
+.ce-move-opt{padding:7px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border)}
+.ce-move-opt:hover{background:var(--bg)}
+.site-ct-hint{font-size:11px;color:var(--text2);margin-top:2px}
+@media(max-width:900px){.ct-row{grid-template-columns:30px 1fr;}.ct-row>*:nth-child(n+3){grid-column:2}}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-s2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
 .contact-name{font-size:13px;font-weight:600}
 .contact-meta{font-size:11px;color:var(--text2);margin-top:1px}
@@ -346,6 +366,7 @@ tbody tr{transition:background .1s}tbody tr:hover{background:var(--surface2);cur
     <div class="sb-nav">
       <button class="sb-item" id="nav-dashboard" onclick="go('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
       <button class="sb-item" id="nav-customers" onclick="go('customers')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Sites<span class="sb-badge" id="sb-cc"></span></button>
+      <button class="sb-item" id="nav-contacts" onclick="go('contacts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c.8-1.8 2.2-2.7 4-2.7s3.2.9 4 2.7"/></svg>Contacts</button>
       <button class="sb-item" id="nav-pipeline" onclick="go('pipeline')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="4" height="18" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="5" width="4" height="16" rx="1"/></svg>Pipeline</button>
       <button class="sb-item" id="nav-tasks" onclick="go('tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Follow-ups<span class="sb-badge" id="sb-task-cc" title="Due today or overdue"></span></button>
       <button class="sb-item" id="nav-starred" onclick="go('starred')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Starred<span class="sb-badge" id="sb-star-cc"></span></button>
@@ -391,7 +412,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '24'; // bump on each deploy; must match version.json
+const CRM_VERSION = '25'; // bump on each deploy; must match version.json
 const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -687,6 +708,7 @@ function go(view,params={}){
     mc.className='page-kanban';
     renderPipelineView();
   }
+  else if(view==='contacts'){setTitle('Contacts');_ctAll=null;renderContacts();}
   else if(view==='starred'){setTitle('Starred Pipeline Sites');renderStarred();}
   else if(view==='import'){setTitle('Import Centre');renderImport();}
   else if(view==='import-activity'){setTitle('Import Activities');renderImportActivity();}
@@ -824,7 +846,7 @@ async function renderCustomers(){
   const sortAsc = S.custSortAsc !== false;
 
   // Unified server-side query: filters (toolbar + per-column) + sort + pagination + count in one call
-  const SEL = 'id,kf_code,company_name,status,all_time_spend,country_name,last_contacted_at,store_type,source,hidden,phone,mobile,website,address_1,address_2,address_3,address_4,postcode,delivery_address_1,delivery_address_2,delivery_address_3,delivery_address_4,delivery_postcode,notes,customer_notes,pipeline_stage,owner,pipeline_value,pipeline_date,contacts(first_name,last_name,email,is_primary)';
+  const SEL = 'id,kf_code,company_name,status,all_time_spend,country_name,last_contacted_at,store_type,source,hidden,phone,mobile,website,address_1,address_2,address_3,address_4,postcode,delivery_address_1,delivery_address_2,delivery_address_3,delivery_address_4,delivery_postcode,notes,customer_notes,pipeline_stage,owner,pipeline_value,pipeline_date,contacts(first_name,last_name,email,phone,role,is_primary)';
   S.colFilters = S.colFilters || {};
 
   const { data: idRows, error } = await sb.rpc('customers_query', {...custQueryArgs(), p_limit: PG, p_offset: S.custPage*PG});
@@ -888,7 +910,7 @@ async function renderCustomers(){
       }
       return renderCell(def.col.key,r);
     }).join('');
-    return '<tr onclick="go(\'customer-detail\',{id:\''+r.id+'\'})">'+'<td><span>'+x(r.company_name)+'</span></td>'+cells+'</tr>';
+    return '<tr onclick="go(\'customer-detail\',{id:\''+r.id+'\'})">'+'<td><span>'+x(r.company_name)+'</span>'+siteContactHint(r)+'</td>'+cells+'</tr>';
   }).join('');
   const colCount = 1 + colDefs.length;
 
@@ -1786,7 +1808,7 @@ async function renderCustomerDetail(id){
         <div class="detail-card">
           <div class="dcard-head"><span class="dcard-title">Contacts (${contacts.length})</span><button class="btn btn-xs" onclick="showAddContact('${id}')">+ Add</button></div>
           ${contacts.length?contacts.map(ct=>`
-            <div class="contact-item">
+            <div class="contact-item"><button class="btn btn-xs" style="order:3;flex-shrink:0" onclick="editContact('${ct.id}')">Edit</button>
               <div class="avatar">${initials(ct.first_name,ct.last_name)}</div>
               <div style="flex:1;min-width:0">
                 <div class="contact-name">${x(ct.first_name||'')} ${x(ct.last_name||'')}${ct.is_primary?'<span class="primary-badge">Primary</span>':''}</div>
@@ -3260,7 +3282,7 @@ async function saveCustomer(id){
       let r={error:null};
       if(email&&ect)r=await sb.from('contacts').update({email}).eq('id',ect.id);
       else if(email)r=await sb.from('contacts').insert({customer_id:id,email,is_primary:true});
-      else if(ect)r=(ect.first_name||ect.last_name||ect.phone||ect.role)?await sb.from('contacts').update({email:null}).eq('id',ect.id):await sb.from('contacts').delete().eq('id',ect.id);
+      else if(ect)r=(ect.first_name||ect.last_name||ect.phone||ect.role)||!isAdmin()?await sb.from('contacts').update({email:null}).eq('id',ect.id):await sb.from('contacts').delete().eq('id',ect.id);
       if(r.error){err.textContent='Site saved, but the email was not: '+r.error.message;return;}
     }
   }
@@ -3438,7 +3460,195 @@ async function saveContact(custId){
   err.textContent='';
   const{error}=await sb.from('contacts').insert({customer_id:custId,first_name:first||null,last_name:last||null,email:document.getElementById('ct-email').value.trim()||null,phone:document.getElementById('ct-phone').value.trim()||null,role:document.getElementById('ct-role').value.trim()||null,is_primary:document.getElementById('ct-primary').checked});
   if(error){err.textContent=error.message;return;}
-  closeModal();go('customer-detail',{id:custId});
+  _ctAll=null;closeModal();go('customer-detail',{id:custId});
+}
+
+// ═══ CONTACTS PAGE ═══
+// Every person in the contacts table, grouped by email (one row per person even if
+// they are saved against several sites), searchable, click-to-call/email, editable.
+let _ctAll=null, _ctSearch='', _ctFilter='all';
+async function loadAllContacts(){
+  const all=[];
+  for(let from=0;;from+=1000){
+    const{data,error}=await sb.from('contacts').select('id,customer_id,first_name,last_name,email,phone,role,is_primary,customers(company_name,hidden)').order('id').range(from,from+999);
+    if(error)throw error;
+    all.push(...(data||[]));
+    if(!data||data.length<1000)break;
+  }
+  return all;
+}
+function ctName(c){return [c.first_name,c.last_name].filter(Boolean).join(' ').trim();}
+function ctGroups(list){
+  const g=new Map();
+  list.forEach(c=>{
+    const em=(c.email||'').trim().toLowerCase();
+    const k=em?'e:'+em:'i:'+c.id;
+    if(!g.has(k))g.set(k,{key:k,recs:[]});
+    g.get(k).recs.push(c);
+  });
+  return [...g.values()].map(G=>{
+    const r=G.recs;
+    const pick=f=>{const v=r.map(f).filter(Boolean);return v.sort((a,b)=>b.length-a.length)[0]||'';};
+    G.name=pick(ctName);G.email=pick(c=>c.email);G.role=pick(c=>c.role);
+    G.phones=[...new Set(r.map(c=>(c.phone||'').trim()).filter(Boolean))];
+    G.sites=r.map(c=>({id:c.customer_id,name:(c.customers&&c.customers.company_name)||'(no site)',primary:!!c.is_primary}));
+    G.text=[G.name,G.email,G.role,...G.phones,...G.phones.map(p=>p.replace(/\D/g,'')),...G.sites.map(s=>s.name)].join(' ').toLowerCase();
+    return G;
+  }).sort((a,b)=>(a.name||a.email||'~').toLowerCase().localeCompare((b.name||b.email||'~').toLowerCase()));
+}
+async function renderContacts(){
+  try{ if(!_ctAll)_ctAll=await loadAllContacts(); }
+  catch(e){setPage('<div style="padding:32px;color:var(--red)"><strong>Error:</strong> '+x(e.message)+'</div>');return;}
+  setPage(`
+    <div class="toolbar" style="flex-wrap:wrap;gap:8px">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="ct-search" type="search" placeholder="Search name, role, site, email, phone…" value="${x(_ctSearch)}" oninput="ctSearch(this.value)" autocomplete="off"/>
+      </div>
+      <div class="pills">
+        <button class="pill ${_ctFilter==='all'?'on':''}" onclick="ctSetFilter('all')">All</button>
+        <button class="pill ${_ctFilter==='phone'?'on':''}" onclick="ctSetFilter('phone')">Has phone</button>
+        <button class="pill ${_ctFilter==='nophone'?'on':''}" onclick="ctSetFilter('nophone')">Missing phone</button>
+        <button class="pill ${_ctFilter==='multi'?'on':''}" onclick="ctSetFilter('multi')">Covers several sites</button>
+      </div>
+      <span id="ct-count" style="margin-left:auto;font-size:12px;color:var(--text3)"></span>
+    </div>
+    <div class="ct-list" id="ct-list"></div>`);
+  renderContactList();
+  const el=document.getElementById('ct-search');if(el&&!_ctSearch)el.focus();
+}
+function ctSearch(v){_ctSearch=v;clearTimeout(window._ctT);window._ctT=setTimeout(renderContactList,120);}
+function ctSetFilter(f){_ctFilter=f;renderContacts();}
+function ctCopy(ev,txt){
+  ev.stopPropagation();ev.preventDefault();
+  const done=()=>{const b=ev.target;const o=b.textContent;b.textContent='✓';setTimeout(()=>{b.textContent=o;},900);};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,()=>{});else done();
+}
+function renderContactList(){
+  const box=document.getElementById('ct-list');if(!box)return;
+  let G=ctGroups(_ctAll||[]);
+  if(_ctFilter==='phone')G=G.filter(g=>g.phones.length);
+  if(_ctFilter==='nophone')G=G.filter(g=>!g.phones.length);
+  if(_ctFilter==='multi')G=G.filter(g=>g.sites.length>1);
+  const words=_ctSearch.toLowerCase().split(/\s+/).filter(Boolean);
+  if(words.length)G=G.filter(g=>words.every(w=>g.text.includes(w)||g.text.includes(w.replace(/\D/g,'')||'\u0000')));
+  const cnt=document.getElementById('ct-count');
+  if(cnt)cnt.textContent=G.length.toLocaleString()+' contact'+(G.length===1?'':'s');
+  const LIM=300, show=G.slice(0,LIM);
+  if(!show.length){box.innerHTML='<div class="no-results" style="padding:40px;text-align:center;color:var(--text3)">No contacts found</div>';return;}
+  box.innerHTML=show.map(g=>{
+    const ids=g.recs.map(r=>r.id).join(',');
+    const nm=g.name||'(no name)';
+    const ini=initials(...(g.name?[g.name.split(' ')[0],g.name.split(' ').slice(1).join(' ')]:[g.email,'']));
+    const phones=g.phones.map(p=>'<div class="ct-line"><a href="tel:'+x(p.replace(/[^0-9+]/g,''))+'">☎ '+x(p)+'</a><button class="ct-copy" title="Copy" data-copy="'+x(p)+'" onclick="ctCopy(event,this.dataset.copy)">⧉</button></div>').join('');
+    const email=g.email?'<div class="ct-line"><a href="mailto:'+x(g.email)+'">✉ '+x(g.email)+'</a><button class="ct-copy" title="Copy" data-copy="'+x(g.email)+'" onclick="ctCopy(event,this.dataset.copy)">⧉</button></div>':'';
+    const sites=g.sites.map(s=>'<a class="ct-site" onclick="go(\'customer-detail\',{id:\''+s.id+'\'})">'+x(s.name)+(s.primary?' <span class="primary-badge">Primary</span>':'')+'</a>').join('');
+    return '<div class="ct-row">'
+      +'<div class="avatar">'+x(ini)+'</div>'
+      +'<div class="ct-who"><div class="contact-name">'+x(nm)+'</div>'+(g.role?'<div class="contact-meta">'+x(g.role)+'</div>':'')+'</div>'
+      +'<div class="ct-reach">'+(phones||'<div class="ct-line ct-none">No phone</div>')+(email||'<div class="ct-line ct-none">No email</div>')+'</div>'
+      +'<div class="ct-sites">'+sites+'</div>'
+      +'<div><button class="btn btn-xs" onclick="editContact(\''+ids+'\')">Edit</button></div>'
+      +'</div>';
+  }).join('')+(G.length>LIM?'<div style="padding:12px;text-align:center;font-size:12px;color:var(--text3)">Showing the first '+LIM+' — type in the search box to narrow it down.</div>':'');
+}
+
+// ── Edit a contact (one record, or the same person across several sites) ──
+async function editContact(idsCsv,fromSite){
+  const ids=String(idsCsv).split(',').filter(Boolean);
+  const{data:recs,error}=await sb.from('contacts').select('id,customer_id,first_name,last_name,email,phone,role,is_primary,customers(company_name)').in('id',ids);
+  if(error||!recs||!recs.length){alert('Could not load this contact'+(error?': '+error.message:''));return;}
+  const pick=f=>{const v=recs.map(f).filter(Boolean);return v.sort((a,b)=>String(b).length-String(a).length)[0]||'';};
+  const c={first:pick(r=>r.first_name),last:pick(r=>r.last_name),email:pick(r=>r.email),phone:pick(r=>r.phone),role:pick(r=>r.role)};
+  S._ctEdit={ids:recs.map(r=>r.id),recs,fromSite:fromSite||null};
+  const single=recs.length===1;
+  const siteRows=recs.map(r=>'<div class="ct-edit-site" data-id="'+r.id+'">'
+      +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="ce-sname-'+r.id+'">'+x((r.customers&&r.customers.company_name)||'(no site)')+'</span>'
+      +'<label style="display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap"><input type="checkbox" class="ce-prim" data-id="'+r.id+'" '+(r.is_primary?'checked':'')+'/> Primary</label>'
+      +'<button class="btn btn-xs" onclick="ceMoveStart(\''+r.id+'\')">Move…</button>'
+      +(isAdmin()?'<button class="btn btn-xs" style="color:var(--red)" onclick="ceRemove(\''+r.id+'\')">Remove</button>':'')
+      +'</div><div id="ce-move-'+r.id+'" style="display:none;position:relative;margin:4px 0 8px"><input class="f-input" placeholder="Type the new site name…" oninput="ceMoveSearch(\''+r.id+'\',this.value)" autocomplete="off"/><div class="ce-move-res" id="ce-move-res-'+r.id+'"></div></div>').join('');
+  openModal('Edit Contact',`
+    <div class="form-row">
+      <div><label class="f-label">First Name</label><input class="f-input" id="ce-first" value="${x(c.first)}"/></div>
+      <div><label class="f-label">Last Name</label><input class="f-input" id="ce-last" value="${x(c.last)}"/></div>
+    </div>
+    <div class="form-row" style="margin-top:12px">
+      <div><label class="f-label">Role / Title</label><input class="f-input" id="ce-role" value="${x(c.role)}" placeholder="e.g. Facility Manager"/></div>
+      <div><label class="f-label">Phone</label><input class="f-input" id="ce-phone" type="tel" value="${x(c.phone)}"/></div>
+    </div>
+    <div style="margin-top:12px"><label class="f-label">Email</label><input class="f-input" id="ce-email" type="email" value="${x(c.email)}"/></div>
+    <div style="margin-top:16px"><label class="f-label">${single?'Site':'Sites ('+recs.length+') – changes above are saved for this person at every site'}</label>${siteRows}</div>
+    <div id="ce-err" class="inline-err"></div>`,
+    `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="ce-save" onclick="saveEditContact()">Save</button>`);
+}
+function ceMoveStart(id){const b=document.getElementById('ce-move-'+id);if(b){b.style.display=b.style.display==='none'?'block':'none';const i=b.querySelector('input');if(i)i.focus();}}
+async function ceMoveSearch(id,v){
+  const res=document.getElementById('ce-move-res-'+id);if(!res)return;
+  clearTimeout(window._ceT);
+  const term=v.trim().replace(/[,()%*\\]/g,' ');
+  if(term.length<2){res.innerHTML='';return;}
+  window._ceT=setTimeout(async()=>{
+    const{data}=await sb.from('customers').select('id,company_name').ilike('company_name','%'+term+'%').order('company_name').limit(8);
+    res.innerHTML=(data||[]).map(s=>'<div class="ce-move-opt" onclick="ceMovePick(\''+id+'\',\''+s.id+'\',this)">'+x(s.company_name)+'</div>').join('')||'<div class="ce-move-opt" style="color:var(--text3);cursor:default">No sites match</div>';
+  },250);
+}
+function ceMovePick(id,siteId,el){
+  const r=S._ctEdit.recs.find(r=>r.id===id);if(!r)return;
+  r._moveTo=siteId;
+  const n=document.getElementById('ce-sname-'+id);if(n)n.innerHTML='<span style="text-decoration:line-through;color:var(--text3)">'+x((r.customers&&r.customers.company_name)||'')+'</span> → <strong>'+x(el.textContent)+'</strong>';
+  const b=document.getElementById('ce-move-'+id);if(b)b.style.display='none';
+}
+async function ceRemove(id){
+  if(!isAdmin()){alert('Only David can remove contacts.');return;}
+  const r=S._ctEdit.recs.find(r=>r.id===id);
+  const nm=[r.first_name,r.last_name].filter(Boolean).join(' ')||r.email||'this contact';
+  if(!confirm('Remove '+nm+' from "'+((r.customers&&r.customers.company_name)||'this site')+'"?\n\nThis cannot be undone.'))return;
+  const{error}=await sb.from('contacts').delete().eq('id',id);
+  if(error){alert('Remove failed: '+error.message);return;}
+  S._ctEdit.recs=S._ctEdit.recs.filter(x=>x.id!==id);S._ctEdit.ids=S._ctEdit.ids.filter(x=>x!==id);
+  _ctAll=null;
+  if(!S._ctEdit.recs.length){closeModal();ctAfterSave();return;}
+  const row=document.querySelector('.ct-edit-site[data-id="'+id+'"]');if(row)row.remove();
+}
+async function saveEditContact(){
+  const E=S._ctEdit;if(!E)return;
+  const err=document.getElementById('ce-err');err.textContent='';
+  const v=id=>document.getElementById(id).value.trim();
+  const first=v('ce-first'),last=v('ce-last'),email=v('ce-email'),phone=v('ce-phone'),role=v('ce-role');
+  if(!first&&!last&&!email){err.textContent='Please enter a name or an email.';return;}
+  const btn=document.getElementById('ce-save');btn.disabled=true;btn.textContent='Saving…';
+  const patch={first_name:first||null,last_name:last||null,email:email||null,phone:phone||null,role:role||null};
+  try{
+    let r=await sb.from('contacts').update(patch).in('id',E.ids);if(r.error)throw r.error;
+    for(const rec of E.recs){
+      const box=document.querySelector('.ce-prim[data-id="'+rec.id+'"]');
+      const prim=!!(box&&box.checked);
+      const site=rec._moveTo||rec.customer_id;
+      if(rec._moveTo){r=await sb.from('contacts').update({customer_id:rec._moveTo}).eq('id',rec.id);if(r.error)throw r.error;}
+      if(prim&&(!rec.is_primary||rec._moveTo)){
+        r=await sb.from('contacts').update({is_primary:false}).eq('customer_id',site).neq('id',rec.id);if(r.error)throw r.error;
+        r=await sb.from('contacts').update({is_primary:true}).eq('id',rec.id);if(r.error)throw r.error;
+      }else if(!prim&&rec.is_primary){
+        r=await sb.from('contacts').update({is_primary:false}).eq('id',rec.id);if(r.error)throw r.error;
+      }
+    }
+  }catch(e){err.textContent=e.message||String(e);btn.disabled=false;btn.textContent='Save';return;}
+  _ctAll=null;closeModal();ctAfterSave();
+}
+function ctAfterSave(){
+  const E=S._ctEdit||{};
+  if(S.view==='customer-detail'&&S.custId)go('customer-detail',{id:S.custId});
+  else if(S.view==='contacts')renderContacts();
+  else if(S.view==='customers')renderCustomers();
+}
+// On the Sites list: when searching, show which contact matched under the site name
+function siteContactHint(r){
+  const words=String(S.custSearch||'').toLowerCase().split(/\s+/).filter(w=>w.length>1);
+  if(!words.length||!r.contacts||!r.contacts.length)return '';
+  const hits=r.contacts.filter(c=>{const t=[c.first_name,c.last_name,c.email,c.phone,c.role].filter(Boolean).join(' ').toLowerCase();return words.some(w=>t.includes(w));});
+  if(!hits.length)return '';
+  return hits.slice(0,2).map(c=>'<div class="site-ct-hint">👤 '+x(ctName(c)||c.email||'')+(c.role?' · '+x(c.role):'')+(c.phone?' · ☎ '+x(c.phone):'')+'</div>').join('');
 }
 
 // ═══ FOLLOW-UPS ═══
