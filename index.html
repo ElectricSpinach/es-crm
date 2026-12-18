@@ -425,7 +425,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '29'; // bump on each deploy; must match version.json
+const CRM_VERSION = '30'; // bump on each deploy; must match version.json
 const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -722,7 +722,11 @@ function go(view,params={}){
     mc.className='page-kanban';
     renderPipelineView();
   }
-  else if(view==='contacts'){setTitle('Contacts');_ctAll=null;renderContacts();}
+  else if(view==='contacts'){
+    setTitle('Contacts');
+    setActions(`<button class="btn btn-primary btn-sm" onclick="showAddContact(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Contact</button>`);
+    _ctAll=null;renderContacts();
+  }
   else if(view==='engineers'){
     setTitle('Engineers');
     setActions(`<button class="btn btn-primary btn-sm" onclick="showEditEngineer(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Engineer</button>`);
@@ -3507,7 +3511,9 @@ async function createActivityFromPicker(){
 }
 
 function showAddContact(custId){
+  S._ncSite=null;
   openModal('Add Contact',`
+    ${custId?'':`<div style="margin-bottom:14px;position:relative"><label class="f-label">Site *</label><input class="f-input" id="nc-site-q" placeholder="Type the site name to search…" oninput="ncSiteSearch(this.value)" autocomplete="off"/><div class="ce-move-res" id="nc-site-res"></div></div>`}
     <div class="form-row">
       <div><label class="f-label">First Name</label><input class="f-input" id="ct-first" type="text"/></div>
       <div><label class="f-label">Last Name</label><input class="f-input" id="ct-last" type="text"/></div>
@@ -3519,17 +3525,37 @@ function showAddContact(custId){
     </div>
     <div style="margin-top:12px"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" id="ct-primary" style="width:14px;height:14px"/> Primary contact</label></div>
     <div id="ct-err" class="inline-err"></div>`,
-    `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveContact('${custId}')">Add Contact</button>`);
+    `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveContact('${custId||''}')">Add Contact</button>`);
+  if(!custId)setTimeout(()=>{const f=document.getElementById('nc-site-q');if(f)f.focus();},50);
+}
+async function ncSiteSearch(v){
+  const res=document.getElementById('nc-site-res');if(!res)return;
+  S._ncSite=null;
+  clearTimeout(window._ncT);
+  const term=v.trim().replace(/[,()%*\\]/g,' ');
+  if(term.length<2){res.innerHTML='';return;}
+  window._ncT=setTimeout(async()=>{
+    const{data}=await sb.from('customers').select('id,company_name').ilike('company_name','%'+term+'%').order('company_name').limit(10);
+    res.innerHTML=(data||[]).map(s=>'<div class="ce-move-opt" data-id="'+s.id+'" onclick="ncSitePick(this)">'+x(s.company_name)+'</div>').join('')||'<div class="ce-move-opt" style="color:var(--text3);cursor:default">No sites match</div>';
+  },250);
+}
+function ncSitePick(el){
+  S._ncSite=el.dataset.id;
+  const q=document.getElementById('nc-site-q');if(q){q.value=el.textContent;q.style.borderColor='var(--accent)';}
+  const res=document.getElementById('nc-site-res');if(res)res.innerHTML='';
 }
 
 async function saveContact(custId){
   const first=document.getElementById('ct-first').value.trim(),last=document.getElementById('ct-last').value.trim();
   const err=document.getElementById('ct-err');
+  if(!custId)custId=S._ncSite;
+  if(!custId){err.textContent='Please choose the site this contact belongs to (type and pick from the list).';return;}
   if(!first&&!last){err.textContent='Please enter a name.';return;}
   err.textContent='';
   const{error}=await sb.from('contacts').insert({customer_id:custId,first_name:first||null,last_name:last||null,email:document.getElementById('ct-email').value.trim()||null,phone:document.getElementById('ct-phone').value.trim()||null,role:document.getElementById('ct-role').value.trim()||null,is_primary:document.getElementById('ct-primary').checked});
   if(error){err.textContent=error.message;return;}
-  _ctAll=null;closeModal();go('customer-detail',{id:custId});
+  _ctAll=null;closeModal();
+  if(S.view==='contacts')renderContacts();else go('customer-detail',{id:custId});
 }
 
 // ═══ CONTACTS PAGE ═══
