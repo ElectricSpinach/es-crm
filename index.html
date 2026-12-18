@@ -425,7 +425,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '27'; // bump on each deploy; must match version.json
+const CRM_VERSION = '28'; // bump on each deploy; must match version.json
 const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -3635,7 +3635,7 @@ async function editContact(idsCsv,fromSite){
       +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="ce-sname-'+r.id+'">'+x((r.customers&&r.customers.company_name)||'(no site)')+'</span>'
       +'<label style="display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap"><input type="checkbox" class="ce-prim" data-id="'+r.id+'" '+(r.is_primary?'checked':'')+'/> Primary</label>'
       +'<button class="btn btn-xs" onclick="ceMoveStart(\''+r.id+'\')">Move…</button>'
-      +(isAdmin()?'<button class="btn btn-xs" style="color:var(--red)" onclick="ceRemove(\''+r.id+'\')">Remove</button>':'')
+      +'<button class="btn btn-xs" style="color:var(--red)" onclick="ceRemove(\''+r.id+'\')">Remove</button>'
       +'</div><div id="ce-move-'+r.id+'" style="display:none;position:relative;margin:4px 0 8px"><input class="f-input" placeholder="Type the new site name…" oninput="ceMoveSearch(\''+r.id+'\',this.value)" autocomplete="off"/><div class="ce-move-res" id="ce-move-res-'+r.id+'"></div></div>').join('');
   openModal('Edit Contact',`
     <div class="form-row">
@@ -3669,7 +3669,6 @@ function ceMovePick(id,siteId,el){
   const b=document.getElementById('ce-move-'+id);if(b)b.style.display='none';
 }
 async function ceRemove(id){
-  if(!isAdmin()){alert('Only David can remove contacts.');return;}
   const r=S._ctEdit.recs.find(r=>r.id===id);
   const nm=[r.first_name,r.last_name].filter(Boolean).join(' ')||r.email||'this contact';
   if(!confirm('Remove '+nm+' from "'+((r.customers&&r.customers.company_name)||'this site')+'"?\n\nThis cannot be undone.'))return;
