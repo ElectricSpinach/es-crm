@@ -425,7 +425,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '28'; // bump on each deploy; must match version.json
+const CRM_VERSION = '29'; // bump on each deploy; must match version.json
 const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -3279,7 +3279,7 @@ async function showAddEditCustomer(id){
   const nextCode=id?'':await nextCustomerCode();
   openModal(c?'Edit Site':'Add Site',`
     <div class="form-row">
-      <div><label class="f-label">Company Name *</label><input class="f-input" id="ac-name" value="${x(c?.company_name||'')}"/></div>
+      <div><label class="f-label">Site Name &amp; c/o Company *</label><input class="f-input" id="ac-name" value="${x(c?.company_name||'')}" placeholder="e.g. Matrix House, Basingstoke c/o Workman"/></div>
       <div><label class="f-label">One Drive Number</label><input class="f-input" id="ac-od" value="${x(c?.onedrive_number||'')}" placeholder="e.g. OD243"/><input type="hidden" id="ac-kf" value="${x(c?c.kf_code||'':nextCode)}"/></div>
     </div>
     <div class="form-row" style="margin-top:12px">
@@ -3325,7 +3325,7 @@ async function showAddEditCustomer(id){
 async function saveCustomer(id){
   const name=document.getElementById('ac-name').value.trim();
   const err=document.getElementById('ac-err');
-  if(!name){err.textContent='Company name is required.';return;}
+  if(!name){err.textContent='Site name is required.';return;}
   err.textContent='';
   const gv=id=>document.getElementById(id)?.value?.trim()||null;
   const payload={company_name:name,kf_code:gv('ac-kf'),onedrive_number:gv('ac-od'),status:document.getElementById('ac-status').value,country_name:gv('ac-country'),notes:gv('ac-notes'),pipeline_stage:document.getElementById('ac-pipe').value||null,owner:document.getElementById('ac-owner')?.value||null,phone:gv('ac-phone'),mobile:gv('ac-mobile'),source:gv('ac-source'),store_type:gv('ac-store-type'),address_1:gv('ac-addr1'),address_2:gv('ac-addr2'),postcode:gv('ac-postcode'),website:gv('ac-website')};
