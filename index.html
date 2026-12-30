@@ -459,7 +459,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '31'; // bump on each deploy; must match version.json
+const CRM_VERSION = '32'; // bump on each deploy; must match version.json
 const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -3863,25 +3863,27 @@ async function deleteEngineer(id){
 const DUP_STOP=new Set(('c o co the and of at in on for to a an ltd limited plc llp x cp cps evcp evcps ev chargers charger charging '+
   'points point units unit site sites visit completed remote quote quoted resi new lead leads mr london workman colliers cbre savills '+
   'mapp threadneedle asset tandem envirotech m7 attn nick creer sharn awaiting info tbc sb eo active passive dual wall mounted am sw annual management od').split(' '));
-let _dupAll=null,_dupIgnored=null,_dupPairs=null;
+const DUP_GENERIC=new Set('house building centre center court park street st road lane square sq place tower towers estate business hotel hotels resorts council university college school city borough county homes group property properties trust housing association care hospital nhs foundation retail industrial office offices plaza quarter gardens bike additional only surveying'.split(' '));
 function dupNormOD(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^OD/,'');return v.length>=2?v:'';}
 function dupNormPC(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return v.length>=5?v:'';}
 function dupNormAddr(v){v=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');return v.length>=6?v:'';}
 function dupTokens(name){return [...new Set(String(name||'').toLowerCase().replace(/&/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!DUP_STOP.has(w)&&!/^(\d+x|x\d+)$/.test(w)))];}
-function dupPrep(c){return {...c,_od:dupNormOD(c.onedrive_number),_pc:dupNormPC(c.postcode),_ad:dupNormAddr(c.address_1),_tk:dupTokens(c.company_name)};}
-function dupSim(a,b){if(!a.length||!b.length)return {n:0,s:0};let n=0;const B=new Set(b);a.forEach(w=>{if(B.has(w))n++;});return {n,s:n/Math.min(a.length,b.length)};}
-// Why two sites look like duplicates ('' = they don't)
+function dupFull(name){return String(name||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['ltd','limited','llp','plc','the','inc'].includes(w)).join(' ');}
+function dupPrep(c){const tk=dupTokens(c.company_name);return {...c,_od:dupNormOD(c.onedrive_number),_pc:dupNormPC(c.postcode),_ad:dupNormAddr(c.address_1),_tk:tk,_dk:tk.filter(w=>!DUP_GENERIC.has(w)),_fn:dupFull(c.company_name)};}
+function dupSim(a,b){if(!a.length||!b.length)return {n:0,s:0,m:0};let n=0;const B=new Set(b);a.forEach(w=>{if(B.has(w))n++;});return {n,s:n/Math.min(a.length,b.length),m:n/Math.max(a.length,b.length)};}
+function dupHasNum(t){return t.some(w=>/^\d+[a-z]?$/.test(w));}
+function dupNumClash(a,b){const na=a.filter(w=>/^\d+[a-z]?$/.test(w)),nb=b.filter(w=>/^\d+[a-z]?$/.test(w));return na.length&&nb.length&&!na.some(w=>nb.includes(w));}
 function dupReasons(a,b){
   const r=[];
   if(a._od&&a._od===b._od)r.push('Same One Drive number');
   if(a._ad&&a._ad===b._ad&&(!a._pc||!b._pc||a._pc===b._pc))r.push('Same address');
-  const sm=dupSim(a._tk,b._tk);
-  if(a._pc&&a._pc===b._pc&&(sm.s>=0.5||a._ad&&a._ad===b._ad))r.push('Same postcode');
-  const ka=a._tk.slice().sort().join(' '),kb=b._tk.slice().sort().join(' ');
-  if(ka&&ka===kb&&(a._tk.length>=2||ka.length>=6))r.push('Same name');
-  else if(sm.n>=3&&sm.s>=0.85)r.push('Very similar name');
+  const sd=dupSim(a._dk,b._dk);
+  if(a._pc&&a._pc===b._pc&&(sd.n>=1&&sd.m>=0.5||a._ad&&a._ad===b._ad))r.push('Same postcode');
+  if(a._fn&&a._fn.length>=4&&a._fn===b._fn)r.push('Same name');
+  else if(sd.n>=2&&sd.s>=0.99&&(sd.m>=0.6||dupHasNum(a._dk.length<=b._dk.length?a._dk:b._dk))&&!dupNumClash(a._dk,b._dk))r.push('Very similar name');
   return r;
 }
+let _dupAll=null,_dupIgnored=null,_dupPairs=null;
 function dupKey(a,b){return [a,b].sort().join('|');}
 async function dupLoad(force){
   if(_dupAll&&!force)return;
