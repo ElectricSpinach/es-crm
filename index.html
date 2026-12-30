@@ -109,6 +109,40 @@ textarea.f-input{resize:vertical;min-height:72px}
 .tb-search input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.45)}
 #main-content .search-wrap{display:none}
 .tbq-hide{display:none!important}
+.modal-xl{max-width:860px}
+.dup-intro{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;font-size:13px;color:var(--text2);line-height:1.5}
+.dpx-row{display:grid;grid-template-columns:minmax(0,1fr) 180px minmax(0,1fr) 150px;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
+.dpx-row:last-child{border-bottom:none}
+.dup-tile{min-width:0}
+.dpx-name{font-weight:600;font-size:13px;color:var(--blue);cursor:pointer}
+.dpx-name:hover{text-decoration:underline}
+.dup-meta{font-size:11.5px;color:var(--text3);line-height:1.5}
+.dup-chip-stage{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--border);color:var(--text2)}
+.dup-why{display:flex;flex-direction:column;gap:4px;align-items:center}
+.dup-reason{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:10px;background:#FEF3C7;color:#92400E;white-space:nowrap}
+.dup-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.dup-actions .btn{justify-content:center}
+.dup-banner{background:#FEF3C7;border:1px solid #FCD34D;color:#78350F;border-radius:var(--r);padding:10px 14px;font-size:13px;margin-bottom:12px;line-height:1.9}
+.dup-banner a{color:#92400E;font-weight:700;text-decoration:underline;cursor:pointer}
+.dup-banner.ok{background:#DCFCE7;border-color:#86EFAC;color:#14532D}
+.dup-warn{background:#FEF3C7;border:1px solid #FCD34D;border-radius:8px;padding:10px 12px;color:#78350F;font-size:12.5px;margin-top:10px}
+.dup-warn-row{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #FDE68A}
+.dup-warn-row>div{flex:1;min-width:0}
+.dup-flag{display:inline-block;font-size:10px;font-weight:700;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:8px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.mg-sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mg-side{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--border);border-radius:10px;padding:12px;cursor:pointer}
+.mg-side.on{border-color:var(--accent);background:#F0FDF4}
+.mg-keep-lbl{margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--text3)}
+.mg-side.on .mg-keep-lbl{color:var(--accent)}
+.mg-head{display:grid;grid-template-columns:150px 1fr 1fr;gap:10px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:0 0 4px}
+.mg-rows{border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.mg-row{display:grid;grid-template-columns:150px 1fr 1fr;gap:10px;align-items:start;padding:8px 10px;border-bottom:1px solid var(--border);font-size:12.5px}
+.mg-row:last-child{border-bottom:none}
+.mg-lbl{font-weight:600;color:var(--text2)}
+.mg-val{display:flex;gap:6px;align-items:flex-start;cursor:pointer;word-break:break-word}
+.mg-val.empty{color:var(--text3)}
+.mg-summary{margin-top:14px;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+@media(max-width:900px){.dpx-row{grid-template-columns:1fr}.mg-sides{grid-template-columns:1fr}}
 .eng-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(140px,1fr) minmax(220px,1.3fr) minmax(180px,1.3fr) auto;gap:14px;align-items:start;padding:11px 16px;border-bottom:1px solid var(--border)}
 .eng-row:last-child{border-bottom:none}
 .eng-row:not(.eng-head):hover{background:var(--bg)}
@@ -425,7 +459,7 @@ const SURL = 'https://zijfataczwnkqbboroke.supabase.co'; // <-- your Supabase Pr
 const SKEY = 'sb_publishable_ho4G-cH01mRYQblLsU1UXQ_Elw58u_I'; // <-- your Supabase anon / publishable key
 const sb = supabase.createClient(SURL, SKEY);
 const PG = 250;
-const CRM_VERSION = '30'; // bump on each deploy; must match version.json
+const CRM_VERSION = '31'; // bump on each deploy; must match version.json
 const BUILD_DATE = '15 Dec 26'; // shown in the top-bar version label
 // Columns derived from joins/arrays that can't be ordered server-side — rendered as non-clickable headers
 const NON_SORTABLE_COLS = new Set(['contact_name','contact_first','contact_last','contact_email','name_2','email_2','name_3','email_3','name_4','email_4']);
@@ -715,12 +749,19 @@ function go(view,params={}){
     setTitle('Sites');
     setActions(`<button class="btn btn-primary btn-sm" onclick="S._newLead=null;showAddEditCustomer(null)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Site</button>`);
     renderCustomers();
+    dupEnsure().then(dupNavCount);
+  }
+  else if(view==='duplicates'){
+    setTitle('Possible duplicates');
+    setActions(`<button class="btn btn-sm" onclick="go('customers')">← Back to sites</button>`);
+    renderDuplicates();
   }
   else if(view==='customer-detail'){S.custId=params.id;setTitle('Site');renderCustomerDetail(params.id);}
   else if(view==='pipeline'){
     setTitle('Pipeline');
     mc.className='page-kanban';
     renderPipelineView();
+    dupEnsure().then(dupMarkTiles);
   }
   else if(view==='contacts'){
     setTitle('Contacts');
@@ -1008,6 +1049,7 @@ async function renderCustomers(){
       </div>
       <div class="spacer"></div>
       <span style="font-size:12px;color:var(--text3)">${(count||0).toLocaleString()} sites</span>
+      <button class="btn btn-sm btn-amber" id="cust-dup-btn" onclick="go('duplicates')" title="Tiles that look like the same site">⚠ Possible duplicates${_dupPairs&&_dupPairs.length?' ('+_dupPairs.length+')':''}</button>
       <button class="btn btn-sm ${S.custShowHidden?'btn-amber':''}" onclick="custToggleHidden()" title="${S.custShowHidden?'Hide excluded sites':'Show excluded sites'}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${S.custShowHidden?'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>':'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'}</svg>
         ${S.custShowHidden?'Show All':'Excl. Hidden'}
@@ -3213,7 +3255,7 @@ function openModal(title,body,foot,large=false){
   document.getElementById('modal-title').textContent=title;
   document.getElementById('modal-body').innerHTML=body;
   document.getElementById('modal-foot').innerHTML=foot;
-  document.getElementById('modal-box').className='modal'+(large?' modal-lg':'');
+  document.getElementById('modal-box').className='modal'+(large?(large==='xl'?' modal-xl':' modal-lg'):'');
   document.getElementById('modal-overlay').hidden=false;
 }
 function newLead(){
@@ -3340,9 +3382,11 @@ async function saveCustomer(id){
     const dups=await findPipelineDupes(name,id||null,payload.owner);
     if(dups.length && !dupConfirm(dups))return;
   }
+  if(!(await dupCheckBeforeSave(payload,id)))return;
   const nl=id?null:S._newLead;
   const{data:saved,error}=id?await sb.from('customers').update(payload).eq('id',id):await sb.from('customers').insert(payload).select('id').single();
   if(error){err.textContent=error.message;return;}
+  _dupAll=null;_dupPairs=null;
   // New site with an email: store it as the primary contact (emails live in contacts)
   let emailErr=null;
   if(!id&&email&&saved?.id){
@@ -3811,6 +3855,255 @@ async function deleteEngineer(id){
   if(error){alert('Delete failed: '+error.message);return;}
   closeModal();renderEngineers();
 }
+
+// ═══ DUPLICATE SITES ═══
+// Flags sites that look like the same place (same One Drive number, same address,
+// same postcode + similar name, or the same name). Lets the team Merge them
+// (nothing is lost), mark "Not a duplicate", or (David only) delete one.
+const DUP_STOP=new Set(('c o co the and of at in on for to a an ltd limited plc llp x cp cps evcp evcps ev chargers charger charging '+
+  'points point units unit site sites visit completed remote quote quoted resi new lead leads mr london workman colliers cbre savills '+
+  'mapp threadneedle asset tandem envirotech m7 attn nick creer sharn awaiting info tbc sb eo active passive dual wall mounted am sw annual management od').split(' '));
+let _dupAll=null,_dupIgnored=null,_dupPairs=null;
+function dupNormOD(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^OD/,'');return v.length>=2?v:'';}
+function dupNormPC(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return v.length>=5?v:'';}
+function dupNormAddr(v){v=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');return v.length>=6?v:'';}
+function dupTokens(name){return [...new Set(String(name||'').toLowerCase().replace(/&/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!DUP_STOP.has(w)&&!/^(\d+x|x\d+)$/.test(w)))];}
+function dupPrep(c){return {...c,_od:dupNormOD(c.onedrive_number),_pc:dupNormPC(c.postcode),_ad:dupNormAddr(c.address_1),_tk:dupTokens(c.company_name)};}
+function dupSim(a,b){if(!a.length||!b.length)return {n:0,s:0};let n=0;const B=new Set(b);a.forEach(w=>{if(B.has(w))n++;});return {n,s:n/Math.min(a.length,b.length)};}
+// Why two sites look like duplicates ('' = they don't)
+function dupReasons(a,b){
+  const r=[];
+  if(a._od&&a._od===b._od)r.push('Same One Drive number');
+  if(a._ad&&a._ad===b._ad&&(!a._pc||!b._pc||a._pc===b._pc))r.push('Same address');
+  const sm=dupSim(a._tk,b._tk);
+  if(a._pc&&a._pc===b._pc&&(sm.s>=0.5||a._ad&&a._ad===b._ad))r.push('Same postcode');
+  const ka=a._tk.slice().sort().join(' '),kb=b._tk.slice().sort().join(' ');
+  if(ka&&ka===kb&&(a._tk.length>=2||ka.length>=6))r.push('Same name');
+  else if(sm.n>=3&&sm.s>=0.85)r.push('Very similar name');
+  return r;
+}
+function dupKey(a,b){return [a,b].sort().join('|');}
+async function dupLoad(force){
+  if(_dupAll&&!force)return;
+  const all=[];
+  for(let from=0;;from+=1000){
+    const{data,error}=await sb.from('customers').select('id,company_name,kf_code,onedrive_number,address_1,address_2,postcode,pipeline_stage,owner,status,hidden').order('id').range(from,from+999);
+    if(error)throw error;
+    all.push(...(data||[]));
+    if(!data||data.length<1000)break;
+  }
+  _dupAll=all.filter(c=>!c.hidden&&!/^\[MERGED/i.test(c.company_name||'')).map(dupPrep);
+  const{data:st}=await sb.from('app_settings').select('value').eq('key','dup_ignored').maybeSingle();
+  try{_dupIgnored=new Set(JSON.parse(st?.value||'[]'));}catch(e){_dupIgnored=new Set();}
+  _dupPairs=null;
+}
+function dupScan(){
+  if(_dupPairs)return _dupPairs;
+  const L=_dupAll||[],out=[];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+    const a=L[i],b=L[j];
+    if(!(a._od&&a._od===b._od)&&!(a._pc&&a._pc===b._pc)&&!(a._ad&&a._ad===b._ad)&&!a._tk.some(w=>b._tk.includes(w)))continue;
+    const r=dupReasons(a,b);
+    if(r.length&&!_dupIgnored.has(dupKey(a.id,b.id)))out.push({a,b,r});
+  }
+  _dupPairs=out;
+  S._dupIds=new Set(out.flatMap(p=>[p.a.id,p.b.id]));
+  return out;
+}
+async function dupEnsure(){try{await dupLoad();dupScan();}catch(e){console.error('Duplicate check failed',e);}}
+function dupMatchesFor(c,selfId){
+  const me=dupPrep(c);
+  return (_dupAll||[]).filter(o=>o.id!==selfId).map(o=>({o,r:dupReasons(me,o)})).filter(m=>m.r.length&&!(selfId&&_dupIgnored&&_dupIgnored.has(dupKey(selfId,m.o.id))));
+}
+function dupStageChip(st){return st?'<span class="dup-chip-stage">'+x(st)+'</span>':'<span class="dup-chip-stage" style="opacity:.6">Not on Sharn’s board</span>';}
+function dupTileHtml(t){
+  return '<div class="dup-tile"><a class="dpx-name" onclick="go(\'customer-detail\',{id:\''+t.id+'\'})">'+x(t.company_name)+'</a>'
+    +'<div class="dup-meta">'+[t.kf_code,t.onedrive_number?'One Drive '+t.onedrive_number:'',[t.address_1,t.postcode].filter(Boolean).join(', ')].filter(Boolean).map(x).join(' · ')+'</div>'
+    +'<div style="margin-top:4px">'+dupStageChip(t.pipeline_stage)+'</div></div>';
+}
+
+// ── Possible duplicates page ──
+async function renderDuplicates(){
+  setPage('<div style="padding:30px;color:var(--text3);font-size:13px">Checking every site for duplicates…</div>');
+  try{await dupLoad(true);}catch(e){setPage('<div style="padding:32px;color:var(--red)"><strong>Error:</strong> '+x(e.message)+'</div>');return;}
+  const P=dupScan();
+  dupNavCount();
+  setPage(`
+    <div class="dup-intro">These pairs of tiles look like the same site. For each one: <strong>Review &amp; merge</strong> to combine them into one tile (all notes, contacts, follow-ups and history are kept), or <strong>Not a duplicate</strong> if they really are different sites.</div>
+    <div style="font-size:12px;color:var(--text3);margin:10px 0 8px">${P.length} possible duplicate${P.length===1?'':'s'}</div>
+    <div class="ct-list">${P.length?P.map((p,i)=>`
+      <div class="dpx-row">
+        ${dupTileHtml(p.a)}
+        <div class="dup-why">${p.r.map(r=>'<span class="dup-reason">'+x(r)+'</span>').join('')}</div>
+        ${dupTileHtml(p.b)}
+        <div class="dup-actions">
+          <button class="btn btn-primary btn-xs" onclick="showMergeSites('${p.a.id}','${p.b.id}')">Review &amp; merge</button>
+          <button class="btn btn-xs" onclick="dupIgnore('${p.a.id}','${p.b.id}')">Not a duplicate</button>
+        </div>
+      </div>`).join(''):'<div style="padding:40px;text-align:center;color:var(--text3);font-size:13px">🎉 No possible duplicates found.</div>'}</div>`);
+}
+async function dupIgnore(a,b){
+  if(!confirm('Mark these two tiles as different sites?\n\nThey will stop being flagged as duplicates.'))return;
+  await dupLoad();
+  _dupIgnored.add(dupKey(a,b));
+  const{error}=await sb.from('app_settings').upsert({key:'dup_ignored',value:JSON.stringify([..._dupIgnored]),updated_at:new Date().toISOString()});
+  if(error){alert('Could not save: '+error.message);return;}
+  _dupPairs=null;closeModal();
+  if(S.view==='duplicates')renderDuplicates();else if(S.view==='customer-detail'&&S.custId)go('customer-detail',{id:S.custId});
+}
+function dupNavCount(){
+  const n=(_dupPairs||[]).length;
+  const el=document.getElementById('sb-dup-cc');if(el)el.textContent=n?n:'';
+  const b=document.getElementById('cust-dup-btn');if(b)b.innerHTML='⚠ Possible duplicates'+(n?' ('+n+')':'');
+}
+
+// ── Merge screen ──
+const MERGE_FIELDS=[['company_name','Site name'],['onedrive_number','One Drive number'],['address_1','Address line 1'],['address_2','Address line 2'],['postcode','Postcode'],['pipeline_stage','Sharn’s board stage'],['owner','Owner'],['status','Status'],['pipeline_value','Value (£)'],['store_type','Sector'],['source','Source'],['website','Website'],['phone','Phone'],['notes','Notes']];
+async function showMergeSites(aId,bId,keepId){
+  const ids=[aId,bId];
+  const[cr,ctr,nr,tr,kr,er]=await Promise.all([
+    sb.from('customers').select('*').in('id',ids),
+    sb.from('contacts').select('id,customer_id').in('customer_id',ids),
+    sb.from('pipeline_notes').select('id,customer_id').in('customer_id',ids),
+    sb.from('tasks').select('id,customer_id').in('customer_id',ids),
+    PIPELINES_READY?sb.from('pipeline_cards').select('id,customer_id,pipeline,stage').in('customer_id',ids):Promise.resolve({data:[]}),
+    sb.from('events').select('id,customer_id').in('customer_id',ids),
+  ]);
+  if(cr.error||!cr.data||cr.data.length<2){alert('Could not load both sites'+(cr.error?': '+cr.error.message:''));return;}
+  const A=cr.data.find(c=>c.id===aId),B=cr.data.find(c=>c.id===bId);
+  const keep=keepId||aId;
+  const cnt=(r,id)=>(r.data||[]).filter(z=>z.customer_id===id).length;
+  const boards=id=>(kr.data||[]).filter(z=>z.customer_id===id).map(z=>({install:'Installations',annual:'Annual Mgmt',remedials:'Remedials',faults:'Faults'}[z.pipeline]||z.pipeline)+': '+z.stage);
+  S._merge={A,B,keep};
+  const side=(c)=>{
+    const bd=boards(c.id);
+    return `<label class="mg-side ${c.id===keep?'on':''}"><input type="radio" name="mg-keep" value="${c.id}" ${c.id===keep?'checked':''} onchange="showMergeSites('${aId}','${bId}',this.value)"/>
+      <div><div style="font-weight:700;font-size:13.5px">${x(c.company_name)}</div>
+      <div class="dup-meta">${x(c.kf_code||'')}${c.onedrive_number?' · One Drive '+x(c.onedrive_number):''}</div>
+      <div class="dup-meta" style="margin-top:4px">${cnt(ctr,c.id)} contacts · ${cnt(nr,c.id)} notes · ${cnt(tr,c.id)} follow-ups · ${cnt(er,c.id)} activities</div>
+      ${bd.length?'<div class="dup-meta">Jo’s boards: '+bd.map(x).join(', ')+'</div>':''}
+      <div class="mg-keep-lbl">${c.id===keep?'✓ KEEP THIS TILE':'Merge into the other tile'}</div></div></label>`;
+  };
+  const K=keep===aId?A:B,D=keep===aId?B:A;
+  const rows=MERGE_FIELDS.filter(([f])=>{const a=A[f],b=B[f];return (a??'')!==(b??'')&&(a!=null&&a!==''||b!=null&&b!=='');}).map(([f,l])=>{
+    const kv=K[f],dv=D[f];const pickK=kv!=null&&kv!=='';
+    const cell=(v,src,on)=>`<label class="mg-val ${v==null||v===''?'empty':''}"><input type="radio" name="mg-${f}" value="${src}" ${on?'checked':''}/> ${v==null||v===''?'<em>empty</em>':x(String(v))}</label>`;
+    return `<div class="mg-row"><div class="mg-lbl">${l}</div>${cell(kv,'k',pickK)}${cell(dv,'d',!pickK)}</div>`;
+  }).join('');
+  openModal('Merge duplicate sites',`
+    <div class="mg-sides">${side(A)}${side(B)}</div>
+    ${rows?`<div class="mg-head"><div></div><div>From the tile you keep</div><div>From the other tile</div></div><div class="mg-rows">${rows}</div><div class="dup-meta" style="margin-top:6px">Where the details differ, tick the one you want to keep. Empty boxes on the kept tile are filled in automatically.</div>`:'<div class="dup-meta" style="margin:10px 0">The details on both tiles are the same.</div>'}
+    <div class="mg-summary">Everything from <strong>${x(D.company_name)}</strong> (${cnt(ctr,D.id)} contacts, ${cnt(nr,D.id)} notes, ${cnt(tr,D.id)} follow-ups, ${cnt(er,D.id)} activities${boards(D.id).length?', board cards':''}) will move into <strong>${x(K.company_name)}</strong>, and the extra tile will be removed. Nothing is lost.</div>
+    <div id="mg-err" class="inline-err"></div>`,
+    `${isAdmin()?`<button class="btn" style="color:var(--red)" onclick="dupDeleteOther()">Delete the other tile</button>`:''}
+     <button class="btn" style="margin-right:auto" onclick="dupIgnore('${aId}','${bId}')">Not a duplicate</button>
+     <button class="btn" onclick="closeModal()">Cancel</button>
+     <button class="btn btn-primary" id="mg-go" onclick="doMergeSites()">Merge into one tile</button>`,'xl');
+}
+async function doMergeSites(){
+  const M=S._merge;if(!M)return;
+  const K=M.keep===M.A.id?M.A:M.B,D=M.keep===M.A.id?M.B:M.A;
+  if(!confirm('Merge "'+D.company_name+'" into "'+K.company_name+'"?\n\nAll its contacts, notes, follow-ups and history will move across and the extra tile will be removed.'))return;
+  const err=document.getElementById('mg-err');const btn=document.getElementById('mg-go');btn.disabled=true;btn.textContent='Merging…';
+  try{
+    // 1. Site details: the ticked value for each field that differs; fill gaps on the kept tile
+    const patch={};
+    MERGE_FIELDS.forEach(([f])=>{const r=document.querySelector('input[name="mg-'+f+'"]:checked');if(r)patch[f]=r.value==='d'?D[f]:K[f];});
+    ['address_3','address_4','mobile','country_name','kf_code','customer_notes','pipeline_date','last_contacted_at'].forEach(f=>{if((K[f]==null||K[f]==='')&&D[f]!=null&&D[f]!=='')patch[f]=D[f];});
+    if(D.last_contacted_at&&K.last_contacted_at&&D.last_contacted_at>K.last_contacted_at)patch.last_contacted_at=D.last_contacted_at;
+    if(D.pipeline_starred&&!K.pipeline_starred)patch.pipeline_starred=true;
+    if('pipeline_stage' in patch&&patch.pipeline_stage!==K.pipeline_stage)patch.pipeline_stage_at=new Date().toISOString();
+    let r;
+    if(Object.keys(patch).length){r=await sb.from('customers').update(patch).eq('id',K.id);if(r.error)throw r.error;}
+    // 2. Contacts (skip anyone already on the kept tile with the same email)
+    const{data:kc}=await sb.from('contacts').select('email').eq('customer_id',K.id);
+    const kEm=new Set((kc||[]).map(c=>(c.email||'').toLowerCase()).filter(Boolean));
+    const{data:dc}=await sb.from('contacts').select('id,email').eq('customer_id',D.id);
+    const moveC=(dc||[]).filter(c=>!c.email||!kEm.has(c.email.toLowerCase())).map(c=>c.id);
+    if(moveC.length){r=await sb.from('contacts').update({customer_id:K.id,is_primary:false}).in('id',moveC);if(r.error)throw r.error;}
+    // 3. Notes, follow-ups, activity timeline
+    for(const t of ['pipeline_notes','tasks','events']){r=await sb.from(t).update({customer_id:K.id}).eq('customer_id',D.id);if(r.error)throw r.error;}
+    // 4. Activities (campaigns) and Jo's board cards: move unless the kept tile already has one
+    const{data:kcc}=await sb.from('campaign_customers').select('campaign_id').eq('customer_id',K.id);
+    const kCamp=new Set((kcc||[]).map(z=>z.campaign_id));
+    const{data:dcc}=await sb.from('campaign_customers').select('id,campaign_id').eq('customer_id',D.id);
+    const mvCamp=(dcc||[]).filter(z=>!kCamp.has(z.campaign_id)).map(z=>z.id);
+    if(mvCamp.length){r=await sb.from('campaign_customers').update({customer_id:K.id}).in('id',mvCamp);if(r.error)throw r.error;}
+    if(PIPELINES_READY){
+      const{data:kpc}=await sb.from('pipeline_cards').select('pipeline').eq('customer_id',K.id);
+      const kBoards=new Set((kpc||[]).map(z=>z.pipeline));
+      const{data:dpc}=await sb.from('pipeline_cards').select('id,pipeline').eq('customer_id',D.id);
+      const mvCards=(dpc||[]).filter(z=>!kBoards.has(z.pipeline)).map(z=>z.id);
+      if(mvCards.length){r=await sb.from('pipeline_cards').update({customer_id:K.id}).in('id',mvCards);if(r.error)throw r.error;}
+    }
+    // 5. A note on the kept tile, then remove the extra tile
+    await sb.from('pipeline_notes').insert({customer_id:K.id,author:currentUser()||'CRM',note:'Merged duplicate tile "'+D.company_name+'"'+(D.kf_code?' ('+D.kf_code+')':'')+' into this one.'});
+    if(isAdmin()){
+      r=await sb.from('customers').delete().eq('id',D.id);if(r.error)throw r.error;
+    }else{
+      if(PIPELINES_READY)await sb.from('pipeline_cards').delete().eq('customer_id',D.id);
+      r=await sb.from('customers').update({hidden:true,pipeline_stage:null,company_name:'[MERGED into '+K.company_name+'] '+D.company_name}).eq('id',D.id);if(r.error)throw r.error;
+    }
+  }catch(e){err.textContent='Merge stopped: '+(e.message||e)+'. Nothing has been removed; please tell David.';btn.disabled=false;btn.textContent='Merge into one tile';return;}
+  _dupPairs=null;_dupAll=null;closeModal();refreshCounts();
+  go('customer-detail',{id:K.id});
+  setTimeout(()=>{const mc=document.getElementById('main-content');if(mc)mc.insertAdjacentHTML('afterbegin','<div class="dup-banner ok">✓ Merged. Everything from “'+x(D.company_name)+'” is now on this tile.</div>');},900);
+}
+async function dupDeleteOther(){
+  const M=S._merge;if(!M||!isAdmin())return;
+  const K=M.keep===M.A.id?M.A:M.B,D=M.keep===M.A.id?M.B:M.A;
+  if(!confirm('Permanently DELETE "'+D.company_name+'"?\n\nIts contacts, notes and history will be deleted too (use Merge instead to keep them).\n\nThis cannot be undone.'))return;
+  const{error}=await sb.from('customers').delete().eq('id',D.id);
+  if(error){alert('Delete failed: '+error.message);return;}
+  _dupPairs=null;_dupAll=null;closeModal();refreshCounts();go('customer-detail',{id:K.id});
+}
+
+// ── Warning on the site page ──
+async function dupBanner(id){
+  await dupEnsure();
+  if(S.view!=='customer-detail'||S.custId!==id)return;
+  const me=(_dupAll||[]).find(c=>c.id===id);if(!me)return;
+  const ms=dupMatchesFor(me,id);if(!ms.length)return;
+  const mc=document.getElementById('main-content');if(!mc||mc.querySelector('.dup-banner'))return;
+  mc.insertAdjacentHTML('afterbegin','<div class="dup-banner"><strong>⚠ Possible duplicate.</strong> This looks like the same site as: '
+    +ms.slice(0,3).map(m=>'<a onclick="go(\'customer-detail\',{id:\''+m.o.id+'\'})">'+x(m.o.company_name)+'</a> <span class="dup-meta">('+m.r.map(x).join(', ')+')</span> <button class="btn btn-xs btn-primary" onclick="showMergeSites(\''+id+'\',\''+m.o.id+'\')">Review &amp; merge</button>').join(' &nbsp; ')+'</div>');
+}
+
+// ── Check before a site is saved (Add Site / Edit Site) ──
+async function dupCheckBeforeSave(payload,id){
+  if(S._dupOverride){S._dupOverride=false;return true;}
+  try{await dupEnsure();}catch(e){return true;}
+  const ms=dupMatchesFor(payload,id||null);
+  if(!ms.length)return true;
+  const err=document.getElementById('ac-err');
+  err.innerHTML='<div class="dup-warn"><strong>⚠ This looks like a site you already have:</strong>'
+    +ms.slice(0,4).map(m=>'<div class="dup-warn-row"><div><strong>'+x(m.o.company_name)+'</strong><div class="dup-meta">'+[m.o.kf_code,m.o.onedrive_number?'One Drive '+m.o.onedrive_number:'',m.o.postcode].filter(Boolean).map(x).join(' · ')+' — '+m.r.map(x).join(', ')+'</div></div>'
+      +'<button class="btn btn-xs" onclick="closeModal();go(\'customer-detail\',{id:\''+m.o.id+'\'})">Open it</button>'
+      +(id?'<button class="btn btn-xs btn-primary" onclick="showMergeSites(\''+id+'\',\''+m.o.id+'\',\''+m.o.id+'\')">Merge into it</button>':'')+'</div>').join('')
+    +'<div style="margin-top:8px"><button class="btn btn-xs" onclick="S._dupOverride=true;saveCustomer('+(id?'\''+id+'\'':'null')+')">It’s a different site – save anyway</button></div></div>';
+  err.scrollIntoView({block:'nearest'});
+  return false;
+}
+
+// ── ⚠ badge on board tiles ──
+function dupMarkTiles(){
+  if(S.view!=='pipeline'||!S._dupIds||!S._dupIds.size)return;
+  document.querySelectorAll('#main-content .kcard').forEach(el=>{
+    if(el.querySelector('.dup-flag'))return;
+    const m=(el.getAttribute('onclick')||'').match(/id:'([0-9a-f-]{36})'/);
+    if(m&&S._dupIds.has(m[1])){const n=el.querySelector('.kcard-name');if(n)n.insertAdjacentHTML('beforeend',' <span class="dup-flag" title="Possible duplicate – open the tile to review">⚠ Duplicate?</span>');}
+  });
+}
+(function(){
+  let t=null;
+  const start=()=>{const mc=document.getElementById('main-content');if(!mc)return setTimeout(start,300);
+    new MutationObserver(()=>{if(S.view==='pipeline'){clearTimeout(t);t=setTimeout(dupMarkTiles,80);}}).observe(mc,{childList:true,subtree:true});};
+  start();
+})();
+
+// Site page: show the duplicate warning after the page is drawn
+const _rcdOrig=renderCustomerDetail;
+renderCustomerDetail=async function(id){await _rcdOrig(id);dupBanner(id);};
 
 // ═══ FOLLOW-UPS ═══
 // Follow-ups live in the tasks table: a title, an optional site, a due date,
